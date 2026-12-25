@@ -619,11 +619,17 @@
   function openSheet(sheetEl) {
     closeSheets();
     elBackdrop.classList.add('is-open');
+    sheetEl.removeAttribute('inert');
+    sheetEl.setAttribute('aria-hidden', 'false');
     sheetEl.classList.add('is-open');
   }
   function closeSheets() {
     elBackdrop.classList.remove('is-open');
-    [elSheetEpisodes, elSheetChapters, elSheetSettings].forEach((s) => s.classList.remove('is-open'));
+    [elSheetEpisodes, elSheetChapters, elSheetSettings].forEach((s) => {
+      s.classList.remove('is-open');
+      s.setAttribute('aria-hidden', 'true');
+      s.setAttribute('inert', '');
+    });
   }
 
   // ---------- Audio Transport & MediaSession ----------
@@ -672,11 +678,12 @@
   function updateMediaSession() {
     if (!('mediaSession' in navigator) || !state.episode) return;
     try {
+      const iconUrl = new URL('icons/icon.svg', window.location.href).href;
       navigator.mediaSession.metadata = new MediaMetadata({
         title: state.episode.title,
         artist: state.episode.host,
         album: state.episode.podcast,
-        artwork: [{ src: 'icons/icon.svg', sizes: '512x512', type: 'image/svg+xml' }],
+        artwork: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }],
       });
       navigator.mediaSession.setActionHandler('play', () => playAudio());
       navigator.mediaSession.setActionHandler('pause', () => audio.pause());
@@ -785,6 +792,10 @@
     applyPrefsToDOM();
     savePrefs();
     renderStream();
+    if (state.view === 'stream' && state.activeId) {
+      const card = document.getElementById(`cue-${state.activeId}`);
+      if (card) card.scrollIntoView({ behavior: 'instant', block: 'center' });
+    }
   });
 
   // Tabs
@@ -797,7 +808,12 @@
         b.setAttribute('aria-selected', String(act));
       });
       renderStream();
-      if (state.view === 'stream') syncActiveCue(true);
+      if (state.view === 'stream') {
+        scrollGuard = false;
+        state.autoFollow = true;
+        elBackToLive.classList.remove('is-visible');
+        syncActiveCue(true);
+      }
     });
   });
 

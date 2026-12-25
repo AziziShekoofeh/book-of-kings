@@ -4,6 +4,7 @@
    ========================================================================== */
 
 :root {
+  color-scheme: light;
   --bg: hsl(39, 34%, 96%);
   --bg-elevated: hsl(40, 30%, 99%);
   --bg-subtle: hsl(38, 24%, 92%);
@@ -38,6 +39,7 @@
 }
 
 html[data-theme="dark"] {
+  color-scheme: dark;
   --bg: hsl(24, 14%, 10%);
   --bg-elevated: hsl(24, 12%, 14%);
   --bg-subtle: hsl(24, 11%, 18%);
@@ -415,7 +417,7 @@ button, input, select {
   gap: 3px;
 }
 .mini-tool:hover { background: var(--bg-subtle); color: var(--ink); }
-.mini-tool.is-saved { color: var(--gold); font-weight: 600; }
+.mini-tool.is-saved { color: var(--accent); font-weight: 600; }
 
 .couplet-grid {
   display: grid;
