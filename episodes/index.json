@@ -17,6 +17,116 @@
       "commentary": 334,
       "file": "episodes/ep001.json",
       "srt": "subtitles/ep001.srt"
+    },
+    {
+      "id": "ep002",
+      "number": 2,
+      "title": "دوم: داستان هوشنگ و طهمورت و جمشید",
+      "subtitle": "پادشاهی هوشنگ، تهمورث دیوبند و جمشید تا ظهور ضحاک",
+      "duration": 3609.67,
+      "verses": 246,
+      "commentary": 248,
+      "file": "episodes/ep002.json",
+      "srt": "subtitles/ep002.srt"
+    },
+    {
+      "id": "ep003",
+      "number": 3,
+      "title": "سوم: داستان ضحاک و فریدون و کاوه",
+      "subtitle": "پادشاهی هزارساله ضحاک، زادن فریدون و قیام کاوه آهنگر",
+      "duration": 3276.0,
+      "verses": 235,
+      "commentary": 224,
+      "file": "episodes/ep003.json",
+      "srt": "subtitles/ep003.srt"
+    },
+    {
+      "id": "ep004",
+      "number": 4,
+      "title": "چهارم: داستان نبرد فریدون و ضحاک",
+      "subtitle": "لشکرکشی فریدون به دژ ضحاک و به بند کشیدن او در دماوند",
+      "duration": 3676.92,
+      "verses": 191,
+      "commentary": 309,
+      "file": "episodes/ep004.json",
+      "srt": "subtitles/ep004.srt"
+    },
+    {
+      "id": "ep005",
+      "number": 5,
+      "title": "پنجم: داستان پادشاهی فریدون",
+      "subtitle": "پادشاهی فریدون، بخش کردن جهان میان سلم و تور و ایرج",
+      "duration": 3244.39,
+      "verses": 156,
+      "commentary": 271,
+      "file": "episodes/ep005.json",
+      "srt": "subtitles/ep005.srt"
+    },
+    {
+      "id": "ep006",
+      "number": 6,
+      "title": "ششم: داستان نبرد پسران فریدون",
+      "subtitle": "حسادت سلم و تور، سفر ایرج نزد برادران و کشته شدن او",
+      "duration": 3820.36,
+      "verses": 279,
+      "commentary": 234,
+      "file": "episodes/ep006.json",
+      "srt": "subtitles/ep006.srt"
+    },
+    {
+      "id": "ep007",
+      "number": 7,
+      "title": "هفتم: داستان کین‌خواهی ایرج",
+      "subtitle": "زادن منوچهر و کین‌خواهی خون ایرج از تور و سلم",
+      "duration": 4566.0,
+      "verses": 270,
+      "commentary": 347,
+      "file": "episodes/ep007.json",
+      "srt": "subtitles/ep007.srt"
+    },
+    {
+      "id": "ep008",
+      "number": 8,
+      "title": "هشتم: داستان پادشاهی منوچهر و تولد زال",
+      "subtitle": "پادشاهی منوچهر، زادن زال سپیدموی و پروردن سیمرغ",
+      "duration": 3392.99,
+      "verses": 149,
+      "commentary": 307,
+      "file": "episodes/ep008.json",
+      "srt": "subtitles/ep008.srt"
+    },
+    {
+      "id": "ep009",
+      "number": 9,
+      "title": "نهم: شروع داستان زال و رودابه",
+      "subtitle": "سفر زال به کابل، دیدار با مهراب و آغاز دلدادگی زال و رودابه",
+      "duration": 4707.52,
+      "verses": 328,
+      "commentary": 337,
+      "file": "episodes/ep009.json",
+      "srt": "subtitles/ep009.srt"
+    },
+    {
+      "id": "ep010",
+      "number": 10,
+      "title": "دهم: ادامه‌ی داستان زال و رودابه",
+      "subtitle": "رایزنی زال و رودابه، نامه به سام و خشم منوچهر شاه",
+      "duration": 4428.0,
+      "verses": 285,
+      "commentary": 334,
+      "file": "episodes/ep010.json",
+      "srt": "subtitles/ep010.srt"
+    },
+    {
+      "id": "ep011",
+      "number": 11,
+      "title": "یازدهم: پایان داستان زال و رودابه",
+      "subtitle": "سفر زال به دربار منوچهر، آزمون موبدان و پیوند زال و رودابه",
+      "duration": 4310.33,
+      "verses": 331,
+      "commentary": 291,
+      "file": "episodes/ep011.json",
+      "srt": "subtitles/ep011.srt"
     }
   ]
 }
