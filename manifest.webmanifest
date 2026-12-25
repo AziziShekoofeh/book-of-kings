@@ -1,0 +1,21 @@
+{
+  "name": "فردوسی‌خوانی — زیرنویس و متن شاهنامه",
+  "short_name": "فردوسی‌خوانی",
+  "description": "همراهِ صوتی و زیرنویس فارسی پادکست فردوسی‌خوانی با ابیات همگام‌شدهٔ شاهنامه",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f9f6f0",
+  "theme_color": "#1b3b6f",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

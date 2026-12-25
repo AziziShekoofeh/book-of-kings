@@ -1,0 +1,22 @@
+{
+  "podcast": {
+    "title": "فردوسی‌خوانی",
+    "englishTitle": "Reading Ferdowsi",
+    "host": "دکتر امیر خادم",
+    "rssUrl": "https://feeds.acast.com/public/shows/reading-ferdowsi",
+    "edition": "تصحیح دکتر جلال خالقی مطلق"
+  },
+  "episodes": [
+    {
+      "id": "ep001",
+      "number": 1,
+      "title": "یکم: مقدمه و داستان گیومرت",
+      "subtitle": "آغاز کتاب، ستایش خرد، آفرینش، داستان دقیقی و پادشاهی گیومرت",
+      "duration": 4418.13,
+      "verses": 267,
+      "commentary": 354,
+      "file": "episodes/ep001.json",
+      "srt": "subtitles/ep001.srt"
+    }
+  ]
+}

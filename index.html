@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>فردوسی‌خوانی — همراهِ صوتی و زیرنویس فارسی شاهنامه</title>
+  <meta name="description" content="اپلیکیشن متن‌باز و موبایل‌محور برای شنیدن پادکست فردوسی‌خوانی (امیر خادم) همراه با ابیات همگام‌شدهٔ شاهنامه فردوسی و زیرنویس فارسی." />
+  <meta name="theme-color" content="#1b3b6f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="فردوسی‌خوانی" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Mobile Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <button id="btnEpisodes" class="ep-trigger" type="button" aria-label="انتخاب قسمت پادکست">
+        <span class="ep-kicker">
+          <span id="podcastName">فردوسی‌خوانی</span>
+          <span>▾</span>
+        </span>
+        <h1 id="episodeTitle" class="ep-title">در حال بارگذاری...</h1>
+      </button>
+
+      <div class="header-actions">
+        <button id="btnSearchToggle" class="icon-btn" type="button" aria-label="جستجو در ابیات و توضیحات" title="جستجو">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btnThemeToggle" class="icon-btn" type="button" aria-label="تغییر حالت شب و روز" title="حالت شب / روز">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="btnSettings" class="icon-btn" type="button" aria-label="تنظیمات" title="تنظیمات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16M4 17h16" stroke-linecap="round"/><circle cx="9" cy="7" r="2.2" fill="var(--bg-elevated)"/><circle cx="15" cy="17" r="2.2" fill="var(--bg-elevated)"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="sub-header">
+      <div class="mode-row">
+        <div class="segmented" role="tablist" aria-label="حالت نمایش">
+          <button id="tabStream" class="seg-btn is-active" data-view="stream" type="button" role="tab" aria-selected="true">همراه</button>
+          <button id="tabFocus" class="seg-btn" data-view="focus" type="button" role="tab" aria-selected="false">زیرنویس</button>
+          <button id="tabBookmarks" class="seg-btn" data-view="bookmarks" type="button" role="tab" aria-selected="false">نشان‌شده</button>
+        </div>
+
+        <button id="btnChapters" class="chap-pill-btn" type="button" aria-label="فهرست بخش‌های شاهنامه">
+          <span id="currentChapterName">فهرست بخش‌ها</span>
+          <span>▾</span>
+        </button>
+      </div>
+
+      <div id="searchBar" class="search-bar">
+        <div class="search-input-wrap">
+          <input id="searchInput" class="search-input" type="search" placeholder="جستجو در ابیات و توضیحات (مثلاً گیومرت، خرد، برج حمل)..." autocomplete="off" />
+          <button id="btnSearchClear" class="search-clear" type="button" aria-label="پاک کردن جستجو" hidden>✕</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="app-main">
+    <!-- Optional Pre-roll / Resume Notice -->
+    <div id="noticeBanner" class="notice-banner is-hidden">
+      <span id="noticeText" class="notice-text"></span>
+      <button id="noticeAction" class="notice-btn" type="button"></button>
+    </div>
+
+    <!-- Search Result Count -->
+    <div id="searchMeta" class="audio-status" style="text-align:right; margin-bottom:8px; display:none;"></div>
+
+    <!-- Stream View (Follow-Along Book + Commentary, and Bookmarks) -->
+    <section id="streamView" class="stream-view" aria-live="off"></section>
+
+    <!-- Focused Live Caption View (Lyrics Style) -->
+    <section id="focusView" class="focus-view" aria-live="polite">
+      <div id="focusPrev" class="focus-neighbor"></div>
+      <div id="focusCurrent" class="focus-current">
+        <div id="focusKind" class="focus-kind">آماده پخش</div>
+        <div id="focusBody" class="focus-host-line">دکمه پخش را بزنید تا ابیات شاهنامه همگام با صدای امیر خادم نمایش داده شوند.</div>
+        <div id="focusMeaning" class="focus-meaning" hidden></div>
+      </div>
+      <div id="focusNext" class="focus-neighbor"></div>
+    </section>
+  </main>
+
+  <!-- Floating Back-to-Live Pill -->
+  <button id="btnBackToLive" class="back-to-live" type="button">بازگشت به صدای فعلی ↓</button>
+
+  <!-- Fixed Bottom Audio Player Dock -->
+  <footer class="player-dock" aria-label="پخش‌کننده صوتی پادکست">
+    <audio id="audioPlayer" preload="metadata" playsinline></audio>
+    <div class="dock-inner">
+      <div class="scrubber-row">
+        <input id="scrubber" class="scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="نوار زمان پخش" />
+        <div class="time-row">
+          <span id="timeElapsed" class="ltr-num">00:00</span>
+          <span id="audioStatus" class="audio-status"></span>
+          <span id="timeRemaining" class="ltr-num">-00:00</span>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <button id="btnSpeed" class="dock-side-btn ltr-num" type="button" aria-label="سرعت پخش">1×</button>
+
+        <div class="transport-group">
+          <button id="btnBack15" class="skip-btn ltr-num" type="button" aria-label="۱۵ ثانیه عقب">-15</button>
+          <button id="btnPlay" class="play-btn" type="button" aria-label="پخش یا توقف">
+            <svg id="playGlyph" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+          </button>
+          <button id="btnFwd15" class="skip-btn ltr-num" type="button" aria-label="۱۵ ثانیه جلو">+15</button>
+        </div>
+
+        <button id="btnMeaningQuick" class="dock-side-btn" type="button" aria-label="نمایش معنی ساده ابیات">معنی</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bottom Sheet Backdrop -->
+  <div id="sheetBackdrop" class="sheet-backdrop"></div>
+
+  <!-- Episodes Bottom Sheet -->
+  <aside id="sheetEpisodes" class="sheet" role="dialog" aria-modal="true" aria-label="قسمت‌های پادکست">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3>قسمت‌های فردوسی‌خوانی</h3>
+      <button class="sheet-close" data-close-sheet type="button" aria-label="بستن">✕</button>
+    </div>
+    <div id="episodesList" class="sheet-body"></div>
+  </aside>
+
+  <!-- Chapters Bottom Sheet -->
+  <aside id="sheetChapters" class="sheet" role="dialog" aria-modal="true" aria-label="فهرست بخش‌های قسمت">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3>بخش‌های این قسمت</h3>
+      <button class="sheet-close" data-close-sheet type="button" aria-label="بستن">✕</button>
+    </div>
+    <div id="chaptersList" class="sheet-body"></div>
+  </aside>
+
+  <!-- Settings Bottom Sheet -->
+  <aside id="sheetSettings" class="sheet" role="dialog" aria-modal="true" aria-label="تنظیمات نمایش و همگام‌سازی">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3>تنظیمات</h3>
+      <button class="sheet-close" data-close-sheet type="button" aria-label="بستن">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="setting-row">
+        <div>
+          <span>نمایش محتوا</span>
+          <span class="setting-sub">ابیات شاهنامه، توضیحات امیر خادم یا هر دو</span>
+        </div>
+        <div class="segmented">
+          <button class="seg-btn filter-opt is-active" data-filter="all" type="button">همه</button>
+          <button class="seg-btn filter-opt" data-filter="v" type="button">ابیات</button>
+          <button class="seg-btn filter-opt" data-filter="c" type="button">توضیح</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <span>اندازهٔ قلم</span>
+          <span class="setting-sub">متناسب با صفحه گوشی شما</span>
+        </div>
+        <div class="segmented">
+          <button class="seg-btn font-opt" data-font="sm" type="button">کوچک</button>
+          <button class="seg-btn font-opt is-active" data-font="md" type="button">متوسط</button>
+          <button class="seg-btn font-opt" data-font="lg" type="button">بزرگ</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <span>تنظیم ریز همگام‌سازی</span>
+          <span class="setting-sub">اگر زیرنویس کمی جلو یا عقب بود</span>
+        </div>
+        <div class="segmented ltr-num">
+          <button id="btnOffsetMinus" class="seg-btn" type="button">-1s</button>
+          <span id="offsetReadout" class="seg-btn" style="cursor:default;">0s</span>
+          <button id="btnOffsetPlus" class="seg-btn" type="button">+1s</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <span>زیرنویس فارسی (SRT)</span>
+          <span class="setting-sub">برای استفاده در پخش‌کننده‌های دیگر</span>
+        </div>
+        <button id="btnDownloadSrt" class="btn-outline" type="button">دانلود SRT</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <span>بازنشانی پیشرفت این قسمت</span>
+          <span class="setting-sub">بازگشت به ابتدای قسمت یکم</span>
+        </div>
+        <button id="btnResetProgress" class="btn-outline" type="button">از ابتدا</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
