@@ -148,9 +148,10 @@
     const now = Date.now();
     if (!force && now - state.lastSaveTs < 2000) return;
     state.lastSaveTs = now;
-    const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : state.episode.expectedDuration;
+    const dur = state.episode.episodeDuration || 4418;
+    const epTime = Math.max(0, Math.min(dur, audioToItemTime(audio.currentTime || 0)));
     state.progress[state.episode.id] = {
-      time: Math.max(0, audio.currentTime || 0),
+      time: epTime,
       duration: dur,
       updatedAt: now,
     };
@@ -214,18 +215,15 @@
     elOffsetReadout.textContent = `${state.manualOffset > 0 ? '+' : ''}${state.manualOffset}s`;
   }
 
-  // ---------- Time Mapping (with Auto Pre-Roll Compensation) ----------
+  // ---------- Time Mapping (Clean 0-Based Episode Clock + Dynamic Acast Pre-Roll Compensation) ----------
   function itemToAudioTime(itemTime) {
     return Math.max(0, itemTime + state.autoOffset - state.manualOffset);
   }
   function audioToItemTime(audioTime) {
-    return audioTime - state.autoOffset + state.manualOffset;
+    return Math.max(0, audioTime - state.autoOffset + state.manualOffset);
   }
   function displayClockForItem(itemTime) {
-    // Show episode-relative clock (00:00 at actual episode start) when >= episodeStart
-    const epStart = state.episode ? state.episode.episodeStart : 0;
-    if (itemTime >= epStart - 1) return fmtClock(itemTime - epStart);
-    return `معرفی ${fmtClock(itemTime)}`;
+    return fmtClock(Math.max(0, itemTime));
   }
 
   // ---------- Data Loading ----------
@@ -236,12 +234,10 @@
     elPodcastName.textContent = state.catalog.podcast.title;
     renderEpisodesSheet();
 
-    // Pick requested ?ep= or last listened or first episode
     const params = new URLSearchParams(window.location.search);
     const reqId = params.get('ep');
     let target = state.catalog.episodes.find((e) => e.id === reqId);
     if (!target) {
-      // Pick most recently listened episode if any
       let latestId = null;
       let latestTs = 0;
       Object.entries(state.progress).forEach(([id, info]) => {
@@ -255,8 +251,18 @@
     if (target) await loadEpisode(target);
   }
 
+  async function resolveAudioUrl(ep) {
+    if (ep.localAudioUrl) {
+      try {
+        const probe = await fetch(ep.localAudioUrl, { method: 'HEAD' });
+        if (probe.ok) return ep.localAudioUrl;
+      } catch (_) {}
+    }
+    return ep.audioUrl;
+  }
+
   async function loadEpisode(epMeta) {
-    elStatus.textContent = 'در حال بارگذاری متن...';
+    elStatus.textContent = 'در حال بارگذاری...';
     elStatus.classList.remove('is-error');
     const res = await fetch(epMeta.file);
     if (!res.ok) throw new Error('فایل قسمت بارگذاری نشد');
@@ -273,28 +279,31 @@
 
     document.title = `${ep.title} — ${ep.podcast}`;
     elEpTitle.textContent = ep.title;
-    elStatus.textContent = '';
 
-    // Bind audio stream
-    audio.src = ep.audioUrl;
+    // Resolve same-origin local audio (dev server) or public Acast RSS stream (GitHub Pages)
+    const audioSrc = await resolveAudioUrl(ep);
+    audio.src = audioSrc;
+    audio.preload = 'auto';
+    audio.load();
     audio.playbackRate = state.speed;
+    elStatus.textContent = 'آماده پخش';
 
-    // Restore saved position (or default cleanly to episodeStart, skipping Acast pre-roll!)
+    // Restore saved episode-relative position (0 = start of episode)
     const saved = state.progress[ep.id];
-    const initialTime = (saved && saved.time > 5 && saved.time < ep.expectedDuration - 10)
+    const savedEpTime = (saved && saved.time > 5 && saved.time < ep.episodeDuration - 10)
       ? saved.time
-      : (ep.episodeStart || 0);
+      : 0;
 
     const setInitialPos = () => {
       if (Number.isFinite(audio.duration) && audio.duration > 30) {
-        const diff = audio.duration - ep.expectedDuration;
-        state.autoOffset = Math.abs(diff) > 5 ? diff : 0;
-        elScrubber.max = String(Math.floor(audio.duration));
-      } else {
-        elScrubber.max = String(Math.floor(ep.expectedDuration));
+        // If streaming from Acast with a dynamic pre-roll ad, auto-skip past the pre-roll!
+        const extraPreroll = audio.duration - ep.episodeDuration;
+        state.autoOffset = extraPreroll > 15 ? extraPreroll : 0;
       }
-      const clamped = Math.min(Math.max(0, initialTime), Number(elScrubber.max) - 1);
-      try { audio.currentTime = clamped; } catch (_) {}
+      elScrubber.max = String(Math.floor(ep.episodeDuration));
+      const targetAudio = itemToAudioTime(savedEpTime);
+      try { audio.currentTime = targetAudio; } catch (_) {}
+      elStatus.textContent = '';
       updateTimeUI();
       syncActiveCue(true);
       updateMediaSession();
@@ -306,10 +315,8 @@
       audio.addEventListener('loadedmetadata', setInitialPos, { once: true });
     }
 
-    // Show helpful resume notice if returning mid-episode
-    if (saved && saved.time > (ep.episodeStart || 0) + 15) {
-      const epClock = fmtClock(Math.max(0, saved.time - (ep.episodeStart || 0)));
-      showNotice(`ادامه از دقیقهٔ ${toFa(epClock)} (جایی که دفعهٔ قبل متوقف کردید)`, 'پخش از همین‌جا', () => {
+    if (savedEpTime > 15) {
+      showNotice(`ادامه از دقیقهٔ ${toFa(fmtClock(savedEpTime))} (جایی که دفعهٔ قبل متوقف کردید)`, 'پخش از همین‌جا', () => {
         hideNotice();
         playAudio();
       });
@@ -343,10 +350,6 @@
       if (state.view === 'bookmarks') {
         if (!marks.includes(it.id)) return false;
       } else {
-        // Hide Acast preroll items in stream unless user is currently listening inside preroll
-        if (it.t === 'p' && audioToItemTime(audio.currentTime || 0) >= (state.episode?.episodeStart || 0) - 2) {
-          return false;
-        }
         if (state.filter === 'v' && it.t !== 'v') return false;
         if (state.filter === 'c' && it.t === 'v') return false;
       }
@@ -539,17 +542,7 @@
 
     // Update top chapter pill
     const ch = state.chapters.find((c) => c.id === cur.s);
-    elCurrentChap.textContent = cur.t === 'p' ? 'معرفی ابتدایی' : (ch ? ch.short : 'مقدمه پادکست');
-
-    // If listening inside Acast preroll, offer one-tap skip to episode start
-    if (cur.t === 'p' && state.episode && state.episode.episodeStart > 10) {
-      showNotice('در حال پخش معرفی ابتدایی سایت ماجرای ایران', 'پرش به آغاز قسمت ←', () => {
-        hideNotice();
-        seekAndPlay(itemToAudioTime(state.episode.episodeStart));
-      });
-    } else if (!elNotice.classList.contains('is-hidden') && elNoticeText.textContent.includes('معرفی ابتدایی')) {
-      hideNotice();
-    }
+    elCurrentChap.textContent = ch ? ch.short : 'مقدمه پادکست';
 
     if (state.view === 'focus') {
       renderFocusView();
@@ -634,19 +627,22 @@
 
   // ---------- Audio Transport & MediaSession ----------
   function playAudio() {
+    audio.muted = false;
+    audio.volume = 1.0;
     const p = audio.play();
     if (p && typeof p.catch === 'function') {
-      p.catch(() => {
-        elStatus.textContent = 'برای شروع، دوباره روی پخش بزنید';
+      p.catch((err) => {
+        elStatus.textContent = 'برای شروع صدا، روی دکمه پخش بزنید';
+        console.warn('Audio play blocked/failed:', err);
       });
     }
   }
 
   function seekAndPlay(targetAudioSec) {
-    const maxD = Number.isFinite(audio.duration) && audio.duration > 0
+    const dur = Number.isFinite(audio.duration) && audio.duration > 0
       ? audio.duration
-      : (state.episode ? state.episode.expectedDuration : 4642);
-    const clamped = Math.max(0, Math.min(maxD - 0.5, targetAudioSec));
+      : (state.episode ? state.episode.episodeDuration + state.autoOffset : 4418);
+    const clamped = Math.max(state.autoOffset, Math.min(dur - 0.5, targetAudioSec));
     audio.currentTime = clamped;
     saveProgress(true);
     updateTimeUI();
@@ -662,17 +658,14 @@
   }
 
   function updateTimeUI() {
-    const cur = audio.currentTime || 0;
-    const dur = Number.isFinite(audio.duration) && audio.duration > 0
-      ? audio.duration
-      : (state.episode ? state.episode.expectedDuration : 0);
+    const epDur = state.episode ? state.episode.episodeDuration : 0;
+    const epCur = Math.max(0, Math.min(epDur, audioToItemTime(audio.currentTime || 0)));
     if (!state.isScrubbing) {
-      elScrubber.max = String(Math.max(1, Math.floor(dur)));
-      elScrubber.value = String(Math.floor(cur));
+      elScrubber.max = String(Math.max(1, Math.floor(epDur)));
+      elScrubber.value = String(Math.floor(epCur));
     }
-    const epStart = state.episode ? state.episode.episodeStart + state.autoOffset : 0;
-    elElapsed.textContent = cur >= epStart - 1 ? fmtClock(cur - epStart) : fmtClock(cur);
-    elRemaining.textContent = `-${fmtClock(Math.max(0, dur - cur))}`;
+    elElapsed.textContent = fmtClock(epCur);
+    elRemaining.textContent = `-${fmtClock(Math.max(0, epDur - epCur))}`;
   }
 
   function updateMediaSession() {
@@ -688,7 +681,7 @@
       navigator.mediaSession.setActionHandler('play', () => playAudio());
       navigator.mediaSession.setActionHandler('pause', () => audio.pause());
       navigator.mediaSession.setActionHandler('seekbackward', () => {
-        audio.currentTime = Math.max(0, audio.currentTime - 15);
+        audio.currentTime = Math.max(state.autoOffset, audio.currentTime - 15);
       });
       navigator.mediaSession.setActionHandler('seekforward', () => {
         audio.currentTime = Math.min(audio.duration || 99999, audio.currentTime + 15);
@@ -710,10 +703,11 @@
     updatePlayGlyph();
     saveProgress(true);
   });
-  audio.addEventListener('waiting', () => { elStatus.textContent = 'در حال بافر صدا...'; });
+  audio.addEventListener('waiting', () => { elStatus.textContent = 'در حال بارگذاری صدا...'; });
   audio.addEventListener('playing', () => { elStatus.textContent = ''; });
   audio.addEventListener('error', () => {
-    elStatus.textContent = 'خطا در اتصال به فایل صوتی پادکست';
+    const code = audio.error ? audio.error.code : 0;
+    elStatus.textContent = `خطا در پخش صدا (کد ${toFa(code)})`;
     elStatus.classList.add('is-error');
   });
   audio.addEventListener('timeupdate', () => {
@@ -755,12 +749,14 @@
     else audio.pause();
   });
   document.getElementById('btnBack15').addEventListener('click', () => {
-    audio.currentTime = Math.max(0, (audio.currentTime || 0) - 15);
+    audio.currentTime = Math.max(state.autoOffset, (audio.currentTime || 0) - 15);
     updateTimeUI();
     syncActiveCue(true);
   });
   document.getElementById('btnFwd15').addEventListener('click', () => {
-    const dur = audio.duration || (state.episode?.expectedDuration || 4642);
+    const dur = Number.isFinite(audio.duration) && audio.duration > 0
+      ? audio.duration
+      : ((state.episode?.episodeDuration || 4418) + state.autoOffset);
     audio.currentTime = Math.min(dur - 0.5, (audio.currentTime || 0) + 15);
     updateTimeUI();
     syncActiveCue(true);
@@ -768,13 +764,14 @@
 
   elScrubber.addEventListener('pointerdown', () => { state.isScrubbing = true; });
   elScrubber.addEventListener('input', () => {
-    const val = Number(elScrubber.value);
-    const epStart = state.episode ? state.episode.episodeStart + state.autoOffset : 0;
-    elElapsed.textContent = val >= epStart - 1 ? fmtClock(val - epStart) : fmtClock(val);
+    const epVal = Number(elScrubber.value);
+    const epDur = state.episode ? state.episode.episodeDuration : 0;
+    elElapsed.textContent = fmtClock(epVal);
+    elRemaining.textContent = `-${fmtClock(Math.max(0, epDur - epVal))}`;
   });
   elScrubber.addEventListener('change', () => {
     state.isScrubbing = false;
-    audio.currentTime = Number(elScrubber.value);
+    audio.currentTime = itemToAudioTime(Number(elScrubber.value));
     saveProgress(true);
     syncActiveCue(true);
   });
@@ -885,7 +882,7 @@
   document.getElementById('btnResetProgress').addEventListener('click', () => {
     if (!state.episode) return;
     closeSheets();
-    const startT = itemToAudioTime(state.episode.episodeStart || 0);
+    const startT = itemToAudioTime(0);
     audio.currentTime = startT;
     saveProgress(true);
     syncActiveCue(true);
