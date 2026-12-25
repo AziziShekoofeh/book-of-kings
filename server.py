@@ -17,6 +17,8 @@ RANGE_RE = re.compile(r"bytes=(\d*)-(\d*)")
 
 
 class RangeRequestHandler(SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
     def translate_path(self, path: str) -> str:
         clean = path.split("?", 1)[0].split("#", 1)[0]
         if clean.startswith("/audio/"):
@@ -56,6 +58,7 @@ class RangeRequestHandler(SimpleHTTPRequestHandler):
                 if start >= fsize:
                     self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
                     self.send_header("Content-Range", f"bytes */{fsize}")
+                    self.send_header("Content-Length", "0")
                     self.end_headers()
                     return None
                 end = min(end, fsize - 1)
@@ -81,7 +84,10 @@ class RangeRequestHandler(SimpleHTTPRequestHandler):
     def copyfile(self, source, outputfile) -> None:
         rem = getattr(self, "_range_remaining", None)
         if rem is None:
-            super().copyfile(source, outputfile)
+            try:
+                super().copyfile(source, outputfile)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
             return
         bufsize = 64 * 1024
         while rem > 0:
@@ -90,7 +96,7 @@ class RangeRequestHandler(SimpleHTTPRequestHandler):
                 break
             try:
                 outputfile.write(chunk)
-            except BrokenPipeError:
+            except (BrokenPipeError, ConnectionResetError):
                 break
             rem -= len(chunk)
 
