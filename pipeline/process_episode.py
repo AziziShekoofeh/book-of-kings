@@ -356,7 +356,7 @@ def align_episode(segs: list[dict], sections: list[dict], ep_start_idx: int) -> 
                 if sc > best[0]:
                     best = (sc, k, s1, s2)
             sc, k, s1, s2 = best
-            if k >= 0 and (sc >= 0.54 or (max(s1, s2) >= 0.70 and min(s1, s2) >= 0.38)):
+            if k >= 0 and min(s1, s2) >= 0.42 and (sc >= 0.56 or max(s1, s2) >= 0.72):
                 s1_k = best_word_window_match(c["n1"], segs[k]["text"])[0]
                 s1_k1 = best_word_window_match(c["n1"], segs[k + 1]["text"])[0] if k + 1 < len(segs) else 0.0
                 exact_k = k + 1 if (s1_k1 > s1_k + 0.14) else k
@@ -400,14 +400,13 @@ def align_episode(segs: list[dict], sections: list[dict], ep_start_idx: int) -> 
                 cur = si
         return cur
 
+    ep_start_sec = segs[ep_start_idx]["start"] if ep_start_idx < len(segs) else 0.0
     items = []
-    for k in range(0, ep_start_idx):
-        s = segs[k]
-        items.append({"id": len(items) + 1, "t": "p", "s": -2, "a": s["start"], "b": s["end"], "txt": clean_commentary(s["text"])})
-
     emitted = set()
     for k in range(ep_start_idx, len(segs)):
         s = segs[k]
+        ep_a = round(max(0.0, s["start"] - ep_start_sec), 2)
+        ep_b = round(max(0.0, s["end"] - ep_start_sec), 2)
         text = s["text"]
         cands = []
         for dk in (-1, 0, 1):
@@ -433,17 +432,17 @@ def align_episode(segs: list[dict], sections: list[dict], ep_start_idx: int) -> 
         assigned = [g for g in seg_to_cs.get(k, []) if g not in emitted]
 
         if not assigned and cov < 0.45:
-            items.append({"id": len(items) + 1, "t": "c", "s": sec_for_seg(k), "a": s["start"], "b": s["end"], "txt": clean_commentary(text)})
+            items.append({"id": len(items) + 1, "t": "c", "s": sec_for_seg(k), "a": ep_a, "b": ep_b, "txt": clean_commentary(text)})
             continue
 
-        t_cur = s["start"]
+        t_cur = ep_a
         if len(prefix.split()) >= 5:
-            t_mid = round(s["start"] + (s["end"] - s["start"]) * (len(prefix) / max(1, len(text))), 2)
-            items.append({"id": len(items) + 1, "t": "c", "s": sec_for_seg(k), "a": s["start"], "b": t_mid, "txt": clean_commentary(prefix)})
+            t_mid = round(ep_a + (ep_b - ep_a) * (len(prefix) / max(1, len(text))), 2)
+            items.append({"id": len(items) + 1, "t": "c", "s": sec_for_seg(k), "a": ep_a, "b": t_mid, "txt": clean_commentary(prefix)})
             t_cur = t_mid
 
         has_suf = len(suffix.split()) >= 5
-        t_vend = round(s["end"] - (s["end"] - s["start"]) * (len(suffix) / max(1, len(text))), 2) if has_suf else s["end"]
+        t_vend = round(ep_b - (ep_b - ep_a) * (len(suffix) / max(1, len(text))), 2) if has_suf else ep_b
         if assigned:
             span = max(0.5, t_vend - t_cur)
             for i_c, gidx in enumerate(assigned):
@@ -461,10 +460,9 @@ def align_episode(segs: list[dict], sections: list[dict], ep_start_idx: int) -> 
                     "tr": c["summary"],
                 })
         if has_suf:
-            items.append({"id": len(items) + 1, "t": "c", "s": sec_for_seg(k), "a": t_vend, "b": s["end"], "txt": clean_commentary(suffix)})
+            items.append({"id": len(items) + 1, "t": "c", "s": sec_for_seg(k), "a": t_vend, "b": ep_b, "txt": clean_commentary(suffix)})
 
-    ep_start_sec = segs[ep_start_idx]["start"] if ep_start_idx < len(segs) else 0.0
-    chapters = [{"id": -1, "title": "مقدمه پادکست", "short": "مقدمه پادکست", "start": ep_start_sec}]
+    chapters = [{"id": -1, "title": "مقدمه پادکست", "short": "مقدمه پادکست", "start": 0.0}]
     for si, sec in enumerate(sections):
         first_v = next((x for x in items if x["t"] == "v" and x["s"] == si), None)
         if first_v:
@@ -474,13 +472,37 @@ def align_episode(segs: list[dict], sections: list[dict], ep_start_idx: int) -> 
     return items, chapters
 
 
+def load_custom_text_file(path: Path) -> list[dict]:
+    """Load a local Khaleghi-Motlagh text file formatted as `## Section Title` + `m1 | m2` lines."""
+    sections = []
+    cur = {"id": 1, "title": "بخش ۱", "couplets": []}
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("##"):
+            if cur["couplets"]:
+                sections.append(cur)
+            cur = {"id": len(sections) + 1, "title": line.lstrip("#").strip(), "couplets": []}
+        elif "|" in line or "/" in line:
+            sep = "|" if "|" in line else "/"
+            parts = [p.strip() for p in line.split(sep, 1)]
+            cur["couplets"].append({"m1": parts[0], "m2": parts[1], "summary": ""})
+    if cur["couplets"]:
+        sections.append(cur)
+    return sections
+
+
 def main():
     parser = argparse.ArgumentParser(description="Generate synced Persian captions for a Reading Ferdowsi episode.")
     parser.add_argument("--episode", type=int, required=True, help="Episode number in chronological order (1 = مقدمه و گیومرت, 2 = هوشنگ و جمشید, ...)")
-    parser.add_argument("--ganjoor", nargs="+", required=True, help="Ganjoor Shahnameh category slugs (e.g. aghaz qmars, or hooshang tahmoores jamshid)")
+    parser.add_argument("--ganjoor", nargs="*", default=[], help="Ganjoor Shahnameh category slugs (e.g. hooshang tahmoores jamshid)")
+    parser.add_argument("--text-file", type=Path, default=None, help="Optional local Shahnameh text file (e.g. Khaleghi-Motlagh Sokhan edition, `## Title` + `m1 | m2`)")
     parser.add_argument("--workers", type=int, default=min(4, os.cpu_count() or 2), help="Parallel CPU workers for transcription")
     parser.add_argument("--cache-dir", type=Path, default=Path(".cache"), help="Directory for downloaded audio & CT2 model")
     args = parser.parse_args()
+    if not args.text_file and not args.ganjoor:
+        parser.error("Provide either --ganjoor slugs or --text-file path.")
 
     repo_root = Path(__file__).resolve().parent.parent
     args.cache_dir.mkdir(parents=True, exist_ok=True)
@@ -490,7 +512,7 @@ def main():
     meta = fetch_rss_episode(args.episode)
     print(f"    Title: {meta['title']}", flush=True)
 
-    mp3_path = args.cache_dir / f"{ep_id}.mp3"
+    mp3_path = args.cache_dir / f"{ep_id}_raw.mp3"
     npy_path = args.cache_dir / f"{ep_id}_16k.npy"
     if not mp3_path.exists():
         print("2/5 Downloading podcast audio...", flush=True)
@@ -502,13 +524,32 @@ def main():
     ct2_dir = ensure_ct2_model(args.cache_dir)
     segs = transcribe_parallel(npy_path, ct2_dir, total_dur, args.workers)
 
-    print(f"4/5 Fetching canonical Shahnameh verses from Ganjoor ({', '.join(args.ganjoor)})...", flush=True)
-    sections = fetch_ganjoor_sections(args.ganjoor)
+    if args.text_file:
+        print(f"4/5 Loading custom Shahnameh text from {args.text_file}...", flush=True)
+        sections = load_custom_text_file(args.text_file)
+    else:
+        print(f"4/5 Fetching canonical Shahnameh verses from Ganjoor ({', '.join(args.ganjoor)})...", flush=True)
+        sections = fetch_ganjoor_sections(args.ganjoor)
 
     print("5/5 Aligning verses & exporting JSON + SRT...", flush=True)
     ep_start_idx = detect_preroll_end(segs, meta["itunesDuration"], total_dur)
     ep_start_sec = segs[ep_start_idx]["start"] if ep_start_idx < len(segs) else 0.0
     items, chapters = align_episode(segs, sections, ep_start_idx)
+
+    # Audit any commentary sandwiched tightly between two verses (likely edition differences!)
+    sandwiched = []
+    for i, it in enumerate(items):
+        if it["t"] != "c":
+            continue
+        pv = next((items[j] for j in range(i - 1, max(-1, i - 3), -1) if items[j]["t"] == "v"), None)
+        nv = next((items[j] for j in range(i + 1, min(len(items), i + 3)) if items[j]["t"] == "v"), None)
+        if pv and nv and (nv["a"] - pv["b"]) < 30:
+            sandwiched.append((it["a"], it["txt"]))
+    if sandwiched:
+        print(f"    [Audit] {len(sandwiched)} lines between verses may be edition-specific couplets (review if needed):")
+        for t_s, txt in sandwiched[:10]:
+            m, s_rem = divmod(int(t_s), 60)
+            print(f"      [{m:02d}:{s_rem:02d}] {txt}")
 
     ep_json = {
         "id": ep_id,
@@ -517,11 +558,10 @@ def main():
         "subtitle": " · ".join(s["title"] for s in sections[:2]),
         "podcast": "فردوسی‌خوانی",
         "host": "دکتر امیر خادم",
-        "edition": "بر اساس شاهنامه تصحیح دکتر جلال خالقی مطلق",
+        "edition": "تصحیح دکتر جلال خالقی مطلق (چاپ انتشارات سخن)",
         "pubDate": meta["pubDate"],
+        "localAudioUrl": f"audio/{ep_id}.mp3",
         "audioUrl": meta["audioUrl"],
-        "expectedDuration": round(total_dur, 2),
-        "episodeStart": round(ep_start_sec, 2),
         "episodeDuration": round(total_dur - ep_start_sec, 2),
         "stats": {
             "verses": sum(1 for x in items if x["t"] == "v"),
@@ -534,18 +574,14 @@ def main():
     ep_file = repo_root / "episodes" / f"{ep_id}.json"
     ep_file.write_text(json.dumps(ep_json, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
-    # Export episode-clock SRT
+    # Export clean 0-based SRT
     srt_file = repo_root / "subtitles" / f"{ep_id}.srt"
     srt_lines = []
-    idx = 1
-    for x in items:
-        if x["t"] == "p":
-            continue
-        st = max(0.0, x["a"] - ep_start_sec)
-        et = max(st + 1.0, x["b"] - ep_start_sec)
+    for idx, x in enumerate(items, 1):
+        st = max(0.0, x["a"])
+        et = max(st + 1.0, x["b"])
         body = f"«{x['m1']} / {x['m2']}»" if x["t"] == "v" else x["txt"]
         srt_lines.append(f"{idx}\n{fmt_srt(st)} --> {fmt_srt(et)}\n{body}\n")
-        idx += 1
     srt_file.write_text("\n".join(srt_lines), encoding="utf-8")
 
     # Update episodes/index.json manifest

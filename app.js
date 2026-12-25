@@ -12,6 +12,14 @@
   const SPEEDS = [0.75, 1, 1.15, 1.25, 1.5, 1.75, 2];
   const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
+  const SCREEN_MODES = ['awake', 'poetry', 'pause', 'background'];
+  const SCREEN_MODE_TOAST = {
+    awake: 'صفحه هنگام پخش روشن می‌ماند',
+    poetry: 'صفحه فقط هنگام ابیات شاهنامه روشن می‌ماند',
+    pause: 'حالت مطالعه: توقف با خاموش شدن صفحه',
+    background: 'پخش عادی در پس‌زمینه',
+  };
+
   const state = {
     catalog: null,
     episode: null,
@@ -21,6 +29,7 @@
     filter: 'all',  // 'all' | 'v' | 'c'
     font: 'md',     // 'sm' | 'md' | 'lg'
     theme: 'light',
+    screenMode: 'awake', // 'awake' | 'poetry' | 'pause' | 'background'
     showMeaning: false,
     speed: 1,
     manualOffset: 0,
@@ -30,6 +39,8 @@
     autoFollow: true,
     isScrubbing: false,
     lastSaveTs: 0,
+    lastVerseTs: 0,
+    wakeLock: null,
     bookmarks: {},  // { [epId]: number[] }
     progress: {},   // { [epId]: { time, duration, updatedAt } }
   };
@@ -58,6 +69,9 @@
   const elPlayGlyph = document.getElementById('playGlyph');
   const elSpeedBtn = document.getElementById('btnSpeed');
   const elMeaningBtn = document.getElementById('btnMeaningQuick');
+  const elScreenModeBtn = document.getElementById('btnScreenMode');
+  const elScreenModeIcon = document.getElementById('screenModeIcon');
+  const elScreenModeHint = document.getElementById('screenModeHint');
   const elSearchBar = document.getElementById('searchBar');
   const elSearchInput = document.getElementById('searchInput');
   const elSearchClear = document.getElementById('btnSearchClear');
@@ -109,7 +123,48 @@
     elToast.textContent = msg;
     elToast.classList.add('is-visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => elToast.classList.remove('is-visible'), 2000);
+    toastTimer = setTimeout(() => elToast.classList.remove('is-visible'), 2200);
+  }
+
+  // ---------- Screen Wake Lock & Study Mode ----------
+  async function acquireWakeLock() {
+    if (!('wakeLock' in navigator) || document.hidden || state.wakeLock) return;
+    try {
+      const sentinel = await navigator.wakeLock.request('screen');
+      state.wakeLock = sentinel;
+      sentinel.addEventListener('release', () => {
+        if (state.wakeLock === sentinel) state.wakeLock = null;
+      });
+    } catch (_) {}
+  }
+
+  async function releaseWakeLock() {
+    if (!state.wakeLock) return;
+    const s = state.wakeLock;
+    state.wakeLock = null;
+    try { await s.release(); } catch (_) {}
+  }
+
+  function updateScreenWakeLock(activeItem) {
+    if (audio.paused || document.hidden) {
+      releaseWakeLock();
+      return;
+    }
+    if (state.screenMode === 'awake') {
+      acquireWakeLock();
+    } else if (state.screenMode === 'poetry') {
+      const now = Date.now();
+      if (activeItem && activeItem.t === 'v') {
+        state.lastVerseTs = now;
+        acquireWakeLock();
+      } else if (now - state.lastVerseTs <= 15000) {
+        acquireWakeLock();
+      } else {
+        releaseWakeLock();
+      }
+    } else {
+      releaseWakeLock();
+    }
   }
 
   // ---------- Persistence ----------
@@ -122,6 +177,7 @@
       state.showMeaning = Boolean(p.showMeaning);
       state.speed = SPEEDS.includes(p.speed) ? p.speed : 1;
       state.filter = ['all', 'v', 'c'].includes(p.filter) ? p.filter : 'all';
+      state.screenMode = SCREEN_MODES.includes(p.screenMode) ? p.screenMode : 'awake';
     } catch (_) {}
     try {
       state.progress = JSON.parse(localStorage.getItem(STORAGE_PROG) || '{}');
@@ -139,6 +195,7 @@
         showMeaning: state.showMeaning,
         speed: state.speed,
         filter: state.filter,
+        screenMode: state.screenMode,
       }));
     } catch (_) {}
   }
@@ -203,6 +260,28 @@
     document.querySelectorAll('.font-opt').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.font === state.font);
     });
+    document.querySelectorAll('.screen-opt').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.screen === state.screenMode);
+    });
+
+    if (elScreenModeBtn && elScreenModeIcon) {
+      const keepOn = state.screenMode === 'awake' || state.screenMode === 'poetry';
+      elScreenModeBtn.classList.toggle('is-active', keepOn);
+      elScreenModeBtn.title = SCREEN_MODE_TOAST[state.screenMode];
+      if (state.screenMode === 'awake') {
+        elScreenModeIcon.innerHTML = '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><circle cx="12" cy="11" r="2.5"/><path d="M12 6v1M12 15v1M7.5 11h1M15.5 11h1" stroke-linecap="round"/>';
+      } else if (state.screenMode === 'poetry') {
+        elScreenModeIcon.innerHTML = '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5A2.5 2.5 0 0 1 20 21V5.5Z"/>';
+      } else if (state.screenMode === 'pause') {
+        elScreenModeIcon.innerHTML = '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M10 9v6M14 9v6" stroke-linecap="round"/>';
+      } else {
+        elScreenModeIcon.innerHTML = '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M9.5 18h5" stroke-linecap="round"/>';
+      }
+    }
+    if (elScreenModeHint && !('wakeLock' in navigator)) {
+      elScreenModeHint.textContent = 'مرورگر شما از قفل روشن‌ماندن صفحه پشتیبانی نمی‌کند، اما حالت مطالعه (توقف با قفل صفحه) فعال است.';
+    }
+
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) metaTheme.content = state.theme === 'dark' ? '#1c1917' : '#1b3b6f';
 
@@ -698,10 +777,13 @@
     elStatus.textContent = '';
     elStatus.classList.remove('is-error');
     hideNotice();
+    const curItem = state.items[findActiveIndex(audioToItemTime(audio.currentTime || 0))];
+    updateScreenWakeLock(curItem);
   });
   audio.addEventListener('pause', () => {
     updatePlayGlyph();
     saveProgress(true);
+    releaseWakeLock();
   });
   audio.addEventListener('waiting', () => { elStatus.textContent = 'در حال بارگذاری صدا...'; });
   audio.addEventListener('playing', () => { elStatus.textContent = ''; });
@@ -709,11 +791,14 @@
     const code = audio.error ? audio.error.code : 0;
     elStatus.textContent = `خطا در پخش صدا (کد ${toFa(code)})`;
     elStatus.classList.add('is-error');
+    releaseWakeLock();
   });
   audio.addEventListener('timeupdate', () => {
     updateTimeUI();
     applyActiveHighlight(true);
     saveProgress(false);
+    const curItem = state.items[findActiveIndex(audioToItemTime(audio.currentTime || 0))];
+    updateScreenWakeLock(curItem);
     if ('mediaSession' in navigator && Number.isFinite(audio.duration) && audio.duration > 0) {
       try {
         navigator.mediaSession.setPositionState({
@@ -722,6 +807,20 @@
           position: Math.min(audio.duration, audio.currentTime),
         });
       } catch (_) {}
+    }
+  });
+
+  // Handle screen off / tab hidden (Study Mode auto-pause + Wake Lock re-acquire on return)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      saveProgress(true);
+      if (state.screenMode === 'pause' && !audio.paused) {
+        audio.pause();
+      }
+      releaseWakeLock();
+    } else if (!audio.paused) {
+      const curItem = state.items[findActiveIndex(audioToItemTime(audio.currentTime || 0))];
+      updateScreenWakeLock(curItem);
     }
   });
 
@@ -836,6 +935,19 @@
     renderStream();
   });
 
+  // Quick Screen Mode cycle button in header
+  if (elScreenModeBtn) {
+    elScreenModeBtn.addEventListener('click', () => {
+      const idx = SCREEN_MODES.indexOf(state.screenMode);
+      state.screenMode = SCREEN_MODES[(idx + 1) % SCREEN_MODES.length];
+      applyPrefsToDOM();
+      savePrefs();
+      const curItem = state.items[findActiveIndex(audioToItemTime(audio.currentTime || 0))];
+      updateScreenWakeLock(curItem);
+      showToast(SCREEN_MODE_TOAST[state.screenMode]);
+    });
+  }
+
   // Theme toggle
   document.getElementById('btnThemeToggle').addEventListener('click', () => {
     state.theme = state.theme === 'dark' ? 'light' : 'dark';
@@ -867,6 +979,16 @@
       state.font = b.dataset.font;
       applyPrefsToDOM();
       savePrefs();
+    });
+  });
+  document.querySelectorAll('.screen-opt').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.screenMode = b.dataset.screen;
+      applyPrefsToDOM();
+      savePrefs();
+      const curItem = state.items[findActiveIndex(audioToItemTime(audio.currentTime || 0))];
+      updateScreenWakeLock(curItem);
+      showToast(SCREEN_MODE_TOAST[state.screenMode]);
     });
   });
   document.getElementById('btnOffsetMinus').addEventListener('click', () => {

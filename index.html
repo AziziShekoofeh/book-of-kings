@@ -30,6 +30,9 @@
       </button>
 
       <div class="header-actions">
+        <button id="btnScreenMode" class="icon-btn" type="button" aria-label="حالت روشن ماندن صفحه یا توقف مطالعه" title="رفتار صفحه هنگام پخش">
+          <svg id="screenModeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4" stroke-linecap="round"/></svg>
+        </button>
         <button id="btnSearchToggle" class="icon-btn" type="button" aria-label="جستجو در ابیات و توضیحات" title="جستجو">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
         </button>
@@ -175,6 +178,31 @@
           <button class="seg-btn font-opt" data-font="sm" type="button">کوچک</button>
           <button class="seg-btn font-opt is-active" data-font="md" type="button">متوسط</button>
           <button class="seg-btn font-opt" data-font="lg" type="button">بزرگ</button>
+        </div>
+      </div>
+
+      <div class="setting-row setting-row-col">
+        <div>
+          <span>رفتار صفحه و پخش</span>
+          <span id="screenModeHint" class="setting-sub">تعیین کنید صفحه گوشی روشن بماند یا با خاموش شدن صفحه پخش متوقف شود</span>
+        </div>
+        <div class="screen-mode-grid">
+          <button class="mode-card screen-opt is-active" data-screen="awake" type="button">
+            <strong>همیشه روشن هنگام پخش</strong>
+            <span>صفحه هنگام شنیدن خاموش نمی‌شود</span>
+          </button>
+          <button class="mode-card screen-opt" data-screen="poetry" type="button">
+            <strong>فقط هنگام ابیات شاهنامه</strong>
+            <span>در بخش شعر روشن می‌ماند، در توضیحات آزاد است</span>
+          </button>
+          <button class="mode-card screen-opt" data-screen="pause" type="button">
+            <strong>حالت مطالعه (توقف با قفل صفحه)</strong>
+            <span>با خاموش شدن صفحه صدا متوقف می‌شود</span>
+          </button>
+          <button class="mode-card screen-opt" data-screen="background" type="button">
+            <strong>پخش عادی در پس‌زمینه</strong>
+            <span>مناسب نصب روی صفحه اصلی (Chrome / Safari)</span>
+          </button>
         </div>
       </div>
 
