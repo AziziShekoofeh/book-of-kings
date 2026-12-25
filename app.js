@@ -25,7 +25,7 @@
     episode: null,
     items: [],
     chapters: [],
-    view: 'stream', // 'stream' | 'focus' | 'bookmarks'
+    view: 'episodes', // 'episodes' | 'stream' | 'focus' | 'bookmarks'
     filter: 'all',  // 'all' | 'v' | 'c'
     font: 'md',     // 'sm' | 'md' | 'lg'
     theme: 'light',
@@ -48,8 +48,11 @@
   // DOM References
   const audio = document.getElementById('audioPlayer');
   const elPodcastName = document.getElementById('podcastName');
+  const elEpCountBadge = document.getElementById('epCountBadge');
   const elEpTitle = document.getElementById('episodeTitle');
+  const elBtnChapters = document.getElementById('btnChapters');
   const elCurrentChap = document.getElementById('currentChapterName');
+  const elEpisodesView = document.getElementById('episodesView');
   const elStreamView = document.getElementById('streamView');
   const elFocusView = document.getElementById('focusView');
   const elFocusPrev = document.getElementById('focusPrev');
@@ -311,10 +314,13 @@
     if (!res.ok) throw new Error('فهرست قسمت‌ها بارگذاری نشد');
     state.catalog = await res.json();
     elPodcastName.textContent = state.catalog.podcast.title;
-    renderEpisodesSheet();
+    if (elEpCountBadge) {
+      elEpCountBadge.textContent = `· ${toFa(state.catalog.episodes.length)} قسمت ▾`;
+    }
 
     const params = new URLSearchParams(window.location.search);
     const reqId = params.get('ep');
+    const reqView = params.get('view');
     let target = state.catalog.episodes.find((e) => e.id === reqId);
     if (!target) {
       let latestId = null;
@@ -327,6 +333,15 @@
       });
       target = state.catalog.episodes.find((e) => e.id === latestId) || state.catalog.episodes[0];
     }
+
+    // Open Episodes Index by default on '/', or jump straight into stream when ?ep= is given
+    const initialView = reqView && ['episodes', 'stream', 'focus', 'bookmarks'].includes(reqView)
+      ? reqView
+      : (reqId ? 'stream' : 'episodes');
+
+    setView(initialView, { skipRender: true });
+    renderEpisodesSheet();
+    renderEpisodesIndex();
     if (target) await loadEpisode(target);
   }
 
@@ -394,7 +409,7 @@
       audio.addEventListener('loadedmetadata', setInitialPos, { once: true });
     }
 
-    if (savedEpTime > 15) {
+    if (savedEpTime > 15 && state.view !== 'episodes') {
       showNotice(`ادامه از دقیقهٔ ${toFa(fmtClock(savedEpTime))} (جایی که دفعهٔ قبل متوقف کردید)`, 'پخش از همین‌جا', () => {
         hideNotice();
         playAudio();
@@ -405,6 +420,7 @@
 
     renderChaptersSheet();
     renderEpisodesSheet();
+    renderEpisodesIndex();
     renderStream();
     updateTimeUI();
   }
@@ -417,6 +433,134 @@
   }
   function hideNotice() {
     elNotice.classList.add('is-hidden');
+  }
+
+  function setView(viewName, opts) {
+    state.view = viewName;
+    document.querySelectorAll('[data-view]').forEach((b) => {
+      const act = b.dataset.view === state.view;
+      b.classList.toggle('is-active', act);
+      b.setAttribute('aria-selected', String(act));
+    });
+    if (elBtnChapters) {
+      elBtnChapters.classList.toggle('is-hidden', state.view === 'episodes');
+    }
+    if (state.view === 'episodes') {
+      hideNotice();
+      elBackToLive.classList.remove('is-visible');
+    }
+    if (!opts || !opts.skipRender) {
+      renderStream();
+      if (state.view === 'stream') {
+        scrollGuard = false;
+        state.autoFollow = true;
+        elBackToLive.classList.remove('is-visible');
+        syncActiveCue(true);
+      } else if (state.view === 'episodes') {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+    }
+  }
+
+  function renderEpisodesIndex() {
+    if (!state.catalog || !elEpisodesView) return;
+    const eps = state.catalog.episodes || [];
+    const q = normSearch(state.search);
+    const filtered = q
+      ? eps.filter((e) => normSearch(`${e.title} ${e.subtitle}`).includes(q))
+      : eps;
+
+    const totalVerses = eps.reduce((acc, e) => acc + (e.verses || 0), 0);
+    const totalSec = eps.reduce((acc, e) => acc + (e.duration || 0), 0);
+    const totalHrs = (totalSec / 3600).toFixed(1).replace('.0', '');
+
+    const activeEp = state.episode
+      ? eps.find((e) => e.id === state.episode.id)
+      : eps[0];
+    const activeProg = activeEp ? state.progress[activeEp.id] : null;
+    const hasResume = activeProg && activeProg.time > 15;
+
+    const frag = document.createDocumentFragment();
+
+    const hero = document.createElement('div');
+    hero.className = 'ep-hero';
+    hero.innerHTML = `
+      <div class="ep-hero-top">
+        <div>
+          <h2>فهرست قسمت‌های فردوسی‌خوانی</h2>
+          <p class="ep-hero-sub">${escapeHtml(state.catalog.podcast.host)} · ${escapeHtml(state.catalog.podcast.edition || 'تصحیح خالقی مطلق')}</p>
+        </div>
+      </div>
+      <div class="ep-hero-stats">
+        <span class="ep-stat-chip">${toFa(eps.length)} قسمت آماده</span>
+        <span class="ep-stat-chip">${toFa(totalVerses.toLocaleString('en-US'))} بیت شاهنامه</span>
+        <span class="ep-stat-chip">${toFa(totalHrs)} ساعت صوت همگام</span>
+      </div>
+      ${activeEp ? `<button type="button" class="ep-resume-cta" id="btnHeroResume">${
+        hasResume
+          ? `▶ ادامه ${escapeHtml(activeEp.title.split(':')[0])} (${toFa(fmtClock(activeProg.time))})`
+          : `▶ باز کردن ${escapeHtml(activeEp.title)}`
+      }</button>` : ''}
+    `;
+    const btnResume = hero.querySelector('#btnHeroResume');
+    if (btnResume && activeEp) {
+      btnResume.addEventListener('click', () => {
+        setView('stream');
+        if (hasResume) playAudio();
+      });
+    }
+    frag.appendChild(hero);
+
+    if (q) {
+      elSearchMeta.style.display = 'block';
+      elSearchMeta.textContent = `${toFa(filtered.length)} قسمت یافت شد برای «${state.search.trim()}»`;
+    } else if (state.view === 'episodes') {
+      elSearchMeta.style.display = 'none';
+    }
+
+    if (filtered.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'قسمتی با این عنوان پیدا نشد.';
+      frag.appendChild(empty);
+    } else {
+      const grid = document.createElement('div');
+      grid.className = 'ep-grid';
+      filtered.forEach((ep) => {
+        const prog = state.progress[ep.id];
+        const pct = prog && prog.duration ? Math.min(100, Math.round((prog.time / prog.duration) * 100)) : 0;
+        const isCurrent = state.episode && state.episode.id === ep.id;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `ep-card ${isCurrent ? 'is-current' : ''}`;
+        card.innerHTML = `
+          <span class="ep-num-badge">${toFa(ep.number)}</span>
+          <div class="ep-card-body">
+            <div class="ep-card-title">${escapeHtml(ep.title)}</div>
+            <div class="ep-card-sub">${escapeHtml(ep.subtitle)}</div>
+            <div class="ep-card-meta">
+              <span>${toFa(ep.verses)} بیت</span>
+              <span>·</span>
+              <span class="ltr-num">${fmtClock(ep.duration)}</span>
+              ${isCurrent ? `<span>·</span><span class="ep-playing-tag">${!audio.paused ? 'در حال پخش' : 'انتخاب‌شده'}</span>` : ''}
+              ${pct > 2 ? `<span>·</span><span>${toFa(pct)}٪ شنیده شده</span>` : ''}
+            </div>
+            ${pct > 0 ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>` : ''}
+          </div>
+        `;
+        card.addEventListener('click', async () => {
+          if (!state.episode || state.episode.id !== ep.id) {
+            await loadEpisode(ep);
+          }
+          setView('stream');
+        });
+        grid.appendChild(card);
+      });
+      frag.appendChild(grid);
+    }
+
+    elEpisodesView.innerHTML = '';
+    elEpisodesView.appendChild(frag);
   }
 
   // ---------- Rendering ----------
@@ -438,6 +582,15 @@
   }
 
   function renderStream() {
+    if (state.view === 'episodes') {
+      if (elEpisodesView) elEpisodesView.classList.remove('is-hidden');
+      elStreamView.classList.add('is-hidden');
+      elFocusView.classList.remove('is-open');
+      renderEpisodesIndex();
+      return;
+    }
+
+    if (elEpisodesView) elEpisodesView.classList.add('is-hidden');
     if (!state.episode) return;
     if (state.view === 'focus') {
       elStreamView.classList.add('is-hidden');
@@ -623,6 +776,10 @@
     const ch = state.chapters.find((c) => c.id === cur.s);
     elCurrentChap.textContent = ch ? ch.short : 'مقدمه پادکست';
 
+    if (state.view === 'episodes') {
+      return;
+    }
+
     if (state.view === 'focus') {
       renderFocusView();
       return;
@@ -660,9 +817,10 @@
           ${pct > 0 ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>` : ''}
         </div>
       `;
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         closeSheets();
-        if (!state.episode || state.episode.id !== ep.id) loadEpisode(ep);
+        if (!state.episode || state.episode.id !== ep.id) await loadEpisode(ep);
+        setView('stream');
       });
       elEpisodesList.appendChild(btn);
     });
@@ -779,11 +937,13 @@
     hideNotice();
     const curItem = state.items[findActiveIndex(audioToItemTime(audio.currentTime || 0))];
     updateScreenWakeLock(curItem);
+    if (state.view === 'episodes') renderEpisodesIndex();
   });
   audio.addEventListener('pause', () => {
     updatePlayGlyph();
     saveProgress(true);
     releaseWakeLock();
+    if (state.view === 'episodes') renderEpisodesIndex();
   });
   audio.addEventListener('waiting', () => { elStatus.textContent = 'در حال بارگذاری صدا...'; });
   audio.addEventListener('playing', () => { elStatus.textContent = ''; });
@@ -897,19 +1057,7 @@
   // Tabs
   document.querySelectorAll('[data-view]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.view = btn.dataset.view;
-      document.querySelectorAll('[data-view]').forEach((b) => {
-        const act = b.dataset.view === state.view;
-        b.classList.toggle('is-active', act);
-        b.setAttribute('aria-selected', String(act));
-      });
-      renderStream();
-      if (state.view === 'stream') {
-        scrollGuard = false;
-        state.autoFollow = true;
-        elBackToLive.classList.remove('is-visible');
-        syncActiveCue(true);
-      }
+      setView(btn.dataset.view);
     });
   });
 
@@ -923,7 +1071,7 @@
     state.search = elSearchInput.value;
     elSearchClear.hidden = !state.search;
     if (state.view === 'focus' && state.search) {
-      document.getElementById('tabStream').click();
+      setView('stream');
     } else {
       renderStream();
     }
@@ -955,10 +1103,14 @@
     savePrefs();
   });
 
-  // Sheets
+  // Top Header Title -> jump directly to full Episodes Index (or open quick sheet if already there)
   document.getElementById('btnEpisodes').addEventListener('click', () => {
-    renderEpisodesSheet();
-    openSheet(elSheetEpisodes);
+    if (state.view !== 'episodes') {
+      setView('episodes');
+    } else {
+      renderEpisodesSheet();
+      openSheet(elSheetEpisodes);
+    }
   });
   document.getElementById('btnChapters').addEventListener('click', () => openSheet(elSheetChapters));
   document.getElementById('btnSettings').addEventListener('click', () => openSheet(elSheetSettings));

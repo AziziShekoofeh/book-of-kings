@@ -21,10 +21,10 @@
   <!-- Sticky Mobile Top Header -->
   <header class="app-header">
     <div class="header-inner">
-      <button id="btnEpisodes" class="ep-trigger" type="button" aria-label="انتخاب قسمت پادکست">
+      <button id="btnEpisodes" class="ep-trigger" type="button" aria-label="فهرست همه قسمت‌های پادکست">
         <span class="ep-kicker">
           <span id="podcastName">فردوسی‌خوانی</span>
-          <span>▾</span>
+          <span class="ep-kicker-pill" id="epCountBadge">فهرست قسمت‌ها ▾</span>
         </span>
         <h1 id="episodeTitle" class="ep-title">در حال بارگذاری...</h1>
       </button>
@@ -48,12 +48,13 @@
     <div class="sub-header">
       <div class="mode-row">
         <div class="segmented" role="tablist" aria-label="حالت نمایش">
-          <button id="tabStream" class="seg-btn is-active" data-view="stream" type="button" role="tab" aria-selected="true">همراه</button>
+          <button id="tabEpisodes" class="seg-btn is-active" data-view="episodes" type="button" role="tab" aria-selected="true">قسمت‌ها</button>
+          <button id="tabStream" class="seg-btn" data-view="stream" type="button" role="tab" aria-selected="false">همراه</button>
           <button id="tabFocus" class="seg-btn" data-view="focus" type="button" role="tab" aria-selected="false">زیرنویس</button>
-          <button id="tabBookmarks" class="seg-btn" data-view="bookmarks" type="button" role="tab" aria-selected="false">نشان‌شده</button>
+          <button id="tabBookmarks" class="seg-btn" data-view="bookmarks" type="button" role="tab" aria-selected="false">نشان</button>
         </div>
 
-        <button id="btnChapters" class="chap-pill-btn" type="button" aria-label="فهرست بخش‌های شاهنامه">
+        <button id="btnChapters" class="chap-pill-btn is-hidden" type="button" aria-label="فهرست بخش‌های شاهنامه">
           <span id="currentChapterName">فهرست بخش‌ها</span>
           <span>▾</span>
         </button>
@@ -61,7 +62,7 @@
 
       <div id="searchBar" class="search-bar">
         <div class="search-input-wrap">
-          <input id="searchInput" class="search-input" type="search" placeholder="جستجو در ابیات و توضیحات (مثلاً گیومرت، خرد، برج حمل)..." autocomplete="off" />
+          <input id="searchInput" class="search-input" type="search" placeholder="جستجو در ابیات و توضیحات (مثلاً گیومرت، خرد، زال)..." autocomplete="off" />
           <button id="btnSearchClear" class="search-clear" type="button" aria-label="پاک کردن جستجو" hidden>✕</button>
         </div>
       </div>
@@ -79,8 +80,11 @@
     <!-- Search Result Count -->
     <div id="searchMeta" class="audio-status" style="text-align:right; margin-bottom:8px; display:none;"></div>
 
+    <!-- Episodes Index View (Home / Library) -->
+    <section id="episodesView" class="episodes-view" aria-label="فهرست قسمت‌های فردوسی‌خوانی"></section>
+
     <!-- Stream View (Follow-Along Book + Commentary, and Bookmarks) -->
-    <section id="streamView" class="stream-view" aria-live="off"></section>
+    <section id="streamView" class="stream-view is-hidden" aria-live="off"></section>
 
     <!-- Focused Live Caption View (Lyrics Style) -->
     <section id="focusView" class="focus-view" aria-live="polite">

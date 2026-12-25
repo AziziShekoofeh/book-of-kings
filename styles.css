@@ -226,9 +226,9 @@ button, input, select {
   border: 0;
   background: transparent;
   color: var(--ink-secondary);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 500;
-  padding: 5px 11px;
+  padding: 5px 9px;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -248,16 +248,27 @@ button, input, select {
   border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
   color: var(--ink-secondary);
-  font-size: 0.76rem;
-  padding: 5px 10px;
+  font-size: 0.74rem;
+  padding: 5px 9px;
   border-radius: 10px;
   cursor: pointer;
-  max-width: 48%;
+  min-width: 0;
+  max-width: 38%;
   white-space: nowrap;
   overflow: hidden;
+}
+.chap-pill-btn.is-hidden { display: none; }
+.chap-pill-btn > span:first-child {
+  overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 .chap-pill-btn:hover { border-color: var(--accent); color: var(--ink); }
+
+.ep-kicker-pill {
+  color: var(--accent);
+  font-weight: 600;
+}
 
 /* Collapsible Search Bar */
 .search-bar {
@@ -896,4 +907,149 @@ button, input, select {
 .toast.is-visible {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+/* ---------- Episodes Index View (Home / Library) ---------- */
+.episodes-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.episodes-view.is-hidden { display: none; }
+
+.ep-hero {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ep-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ep-hero h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ep-hero-sub {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  line-height: 1.7;
+}
+.ep-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ep-stat-chip {
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.ep-resume-cta {
+  align-self: flex-start;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ep-resume-cta:hover { filter: brightness(1.06); }
+
+.ep-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ep-card {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: right;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+.ep-card:hover {
+  border-color: var(--accent);
+}
+.ep-card:active {
+  transform: scale(0.99);
+}
+.ep-card.is-current {
+  border-color: var(--accent);
+  background: var(--bg-active);
+}
+.ep-num-badge {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+  font-size: 0.88rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+.ep-card.is-current .ep-num-badge {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+.ep-card-body {
+  flex: 1;
+  min-width: 0;
+}
+.ep-card-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.ep-card-sub {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  margin-top: 3px;
+  line-height: 1.6;
+}
+.ep-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+.ep-playing-tag {
+  color: var(--accent);
+  font-weight: 600;
 }
