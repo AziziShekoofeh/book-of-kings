@@ -47,9 +47,11 @@
 
   // DOM References
   const audio = document.getElementById('audioPlayer');
+  const elBackToIndex = document.getElementById('btnBackToIndex');
   const elPodcastName = document.getElementById('podcastName');
   const elEpCountBadge = document.getElementById('epCountBadge');
   const elEpTitle = document.getElementById('episodeTitle');
+  const elModeRow = document.getElementById('modeRow');
   const elBtnChapters = document.getElementById('btnChapters');
   const elCurrentChap = document.getElementById('currentChapterName');
   const elEpisodesView = document.getElementById('episodesView');
@@ -372,7 +374,7 @@
     state.activeId = null;
 
     document.title = `${ep.title} — ${ep.podcast}`;
-    elEpTitle.textContent = ep.title;
+    updateHeaderForView();
 
     // Resolve same-origin local audio (dev server) or public Acast RSS stream (GitHub Pages)
     const audioSrc = await resolveAudioUrl(ep);
@@ -435,19 +437,53 @@
     elNotice.classList.add('is-hidden');
   }
 
+  function updateHeaderForView() {
+    const inEpisodes = state.view === 'episodes';
+    if (elBackToIndex) elBackToIndex.classList.toggle('is-hidden', inEpisodes);
+    if (elModeRow) elModeRow.classList.toggle('is-hidden', inEpisodes);
+    if (inEpisodes) {
+      elEpTitle.textContent = state.catalog ? state.catalog.podcast.title : 'فردوسی‌خوانی';
+      if (elPodcastName) elPodcastName.textContent = state.catalog ? state.catalog.podcast.host : 'دکتر امیر خادم';
+      if (elEpCountBadge && state.catalog) {
+        elEpCountBadge.textContent = `· ${toFa(state.catalog.episodes.length)} قسمت`;
+      }
+    } else {
+      elEpTitle.textContent = state.episode ? state.episode.title : 'در حال بارگذاری...';
+      if (elPodcastName) elPodcastName.textContent = 'همه قسمت‌ها';
+      if (elEpCountBadge && state.catalog) {
+        elEpCountBadge.textContent = `(${toFa(state.catalog.episodes.length)})`;
+      }
+    }
+  }
+
   function setView(viewName, opts) {
+    const prevView = state.view;
     state.view = viewName;
     document.querySelectorAll('[data-view]').forEach((b) => {
       const act = b.dataset.view === state.view;
       b.classList.toggle('is-active', act);
       b.setAttribute('aria-selected', String(act));
     });
-    if (elBtnChapters) {
-      elBtnChapters.classList.toggle('is-hidden', state.view === 'episodes');
-    }
+    updateHeaderForView();
     if (state.view === 'episodes') {
       hideNotice();
       elBackToLive.classList.remove('is-visible');
+    }
+    // Sync browser history so Android hardware/gesture Back returns to the Episodes Index!
+    if (!opts || !opts.fromPopState) {
+      try {
+        if (prevView === 'episodes' && viewName !== 'episodes' && state.episode) {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('view');
+          url.searchParams.set('ep', state.episode.id);
+          history.pushState({ view: viewName, ep: state.episode.id }, '', url);
+        } else if (prevView !== 'episodes' && viewName === 'episodes') {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('ep');
+          url.searchParams.set('view', 'episodes');
+          history.replaceState({ view: 'episodes' }, '', url);
+        }
+      } catch (_) {}
     }
     if (!opts || !opts.skipRender) {
       renderStream();
@@ -558,6 +594,22 @@
       });
       frag.appendChild(grid);
     }
+
+    // Attribution, Audio Rights & Support Dr. Amir Khadem
+    const credits = document.createElement('section');
+    credits.className = 'credits-card';
+    credits.setAttribute('aria-label', 'منابع و حقوق اثر');
+    credits.innerHTML = `
+      <h3>منابع، حقوق صوت و حمایت از سازنده</h3>
+      <p><strong>صاحب امتیاز صوت و پادکست:</strong> دکتر امیر خادم — پادکست <em>فردوسی‌خوانی (Reading Ferdowsi)</em>. این برنامه یک همراهِ متن‌باز، رایگان و غیررسمی است و <strong>هیچ فایل صوتی را میزبانی یا بازنشر نمی‌کند</strong>؛ صوت مستقیماً از فید رسمی پادکست پخش می‌شود و تمام حقوق صوت متعلق به دکتر امیر خادم است.</p>
+      <p><strong>متن شاهنامه و معانی:</strong> شاهنامه حکیم ابوالقاسم فردوسی — منطبق با تصحیح <strong>دکتر جلال خالقی مطلق</strong> (انتشارات سخن) بر اساس قرائت پادکست، با کمک پایگاه <a href="https://ganjoor.net/ferdousi/shahname" target="_blank" rel="noopener noreferrer">گنجور</a>.</p>
+      <div class="credits-links">
+        <a class="credit-link is-primary" href="https://majera.xyz/" target="_blank" rel="noopener noreferrer">حمایت در سایت ماجرای ایران ↗</a>
+        <a class="credit-link" href="https://shows.acast.com/reading-ferdowsi" target="_blank" rel="noopener noreferrer">صفحه رسمی پادکست (Acast) ↗</a>
+        <a class="credit-link" href="https://www.instagram.com/majerayeiran/" target="_blank" rel="noopener noreferrer">اینستاگرام ماجرای ایران ↗</a>
+      </div>
+    `;
+    frag.appendChild(credits);
 
     elEpisodesView.innerHTML = '';
     elEpisodesView.appendChild(frag);
@@ -1103,13 +1155,25 @@
     savePrefs();
   });
 
-  // Top Header Title -> jump directly to full Episodes Index (or open quick sheet if already there)
+  // Dedicated Back button + Header Title -> return straight to Episodes Index
+  if (elBackToIndex) {
+    elBackToIndex.addEventListener('click', () => {
+      setView('episodes');
+    });
+  }
   document.getElementById('btnEpisodes').addEventListener('click', () => {
     if (state.view !== 'episodes') {
       setView('episodes');
     } else {
-      renderEpisodesSheet();
-      openSheet(elSheetEpisodes);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+  window.addEventListener('popstate', () => {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.get('ep') || params.get('view') === 'episodes') {
+      setView('episodes', { fromPopState: true });
+    } else {
+      setView('stream', { fromPopState: true });
     }
   });
   document.getElementById('btnChapters').addEventListener('click', () => openSheet(elSheetChapters));

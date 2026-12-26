@@ -212,6 +212,38 @@ button, input, select {
   justify-content: space-between;
   gap: 8px;
 }
+.mode-row.is-hidden { display: none; }
+
+.sub-header:not(:has(.mode-row:not(.is-hidden), .search-bar.is-open)) {
+  padding-bottom: 0;
+}
+
+.back-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.back-nav-btn:hover, .back-nav-btn:active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.back-nav-btn:active { transform: scale(0.95); }
+.back-nav-btn.is-hidden { display: none; }
+.back-nav-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.2;
+}
 
 .segmented {
   display: inline-flex;
@@ -226,9 +258,9 @@ button, input, select {
   border: 0;
   background: transparent;
   color: var(--ink-secondary);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 500;
-  padding: 5px 9px;
+  padding: 5px 11px;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -248,12 +280,12 @@ button, input, select {
   border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
   color: var(--ink-secondary);
-  font-size: 0.74rem;
-  padding: 5px 9px;
+  font-size: 0.75rem;
+  padding: 5px 10px;
   border-radius: 10px;
   cursor: pointer;
   min-width: 0;
-  max-width: 38%;
+  max-width: 45%;
   white-space: nowrap;
   overflow: hidden;
 }
@@ -1052,4 +1084,67 @@ button, input, select {
 .ep-playing-tag {
   color: var(--accent);
   font-weight: 600;
+}
+
+/* ---------- Attribution & Audio Rights Card ---------- */
+.credits-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+.credits-card-compact {
+  margin-top: 0;
+  background: var(--bg);
+  padding: 12px 13px;
+}
+.credits-card h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.credits-card p {
+  margin: 0;
+  font-size: 0.77rem;
+  line-height: 1.75;
+  color: var(--ink-secondary);
+}
+.credits-card a:not(.credit-link) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.credits-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 4px;
+}
+.credit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.credit-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.credit-link.is-primary {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
 }

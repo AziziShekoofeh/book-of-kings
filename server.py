@@ -61,6 +61,11 @@ class RangeRequestHandler(SimpleHTTPRequestHandler):
                     self.send_header("Content-Length", "0")
                     self.end_headers()
                     return None
+                # Cap individual Range responses for audio files to 2 MB so
+                # reverse proxies with a 4 MB response limit never truncate playback.
+                max_chunk = 2 * 1024 * 1024
+                if ctype == "audio/mpeg":
+                    end = min(end, start + max_chunk - 1)
                 end = min(end, fsize - 1)
                 length = end - start + 1
                 f = open(path, "rb")

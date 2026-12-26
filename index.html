@@ -21,10 +21,14 @@
   <!-- Sticky Mobile Top Header -->
   <header class="app-header">
     <div class="header-inner">
+      <button id="btnBackToIndex" class="back-nav-btn is-hidden" type="button" aria-label="بازگشت به فهرست قسمت‌ها" title="فهرست قسمت‌ها">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
       <button id="btnEpisodes" class="ep-trigger" type="button" aria-label="فهرست همه قسمت‌های پادکست">
         <span class="ep-kicker">
           <span id="podcastName">فردوسی‌خوانی</span>
-          <span class="ep-kicker-pill" id="epCountBadge">فهرست قسمت‌ها ▾</span>
+          <span class="ep-kicker-pill" id="epCountBadge"></span>
         </span>
         <h1 id="episodeTitle" class="ep-title">در حال بارگذاری...</h1>
       </button>
@@ -39,22 +43,21 @@
         <button id="btnThemeToggle" class="icon-btn" type="button" aria-label="تغییر حالت شب و روز" title="حالت شب / روز">
           <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <button id="btnSettings" class="icon-btn" type="button" aria-label="تنظیمات" title="تنظیمات">
+        <button id="btnSettings" class="icon-btn" type="button" aria-label="تنظیمات و منابع" title="تنظیمات و منابع">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16M4 17h16" stroke-linecap="round"/><circle cx="9" cy="7" r="2.2" fill="var(--bg-elevated)"/><circle cx="15" cy="17" r="2.2" fill="var(--bg-elevated)"/></svg>
         </button>
       </div>
     </div>
 
-    <div class="sub-header">
-      <div class="mode-row">
-        <div class="segmented" role="tablist" aria-label="حالت نمایش">
-          <button id="tabEpisodes" class="seg-btn is-active" data-view="episodes" type="button" role="tab" aria-selected="true">قسمت‌ها</button>
-          <button id="tabStream" class="seg-btn" data-view="stream" type="button" role="tab" aria-selected="false">همراه</button>
+    <div id="subHeader" class="sub-header">
+      <div id="modeRow" class="mode-row is-hidden">
+        <div class="segmented" role="tablist" aria-label="حالت نمایش قسمت">
+          <button id="tabStream" class="seg-btn is-active" data-view="stream" type="button" role="tab" aria-selected="true">همراه</button>
           <button id="tabFocus" class="seg-btn" data-view="focus" type="button" role="tab" aria-selected="false">زیرنویس</button>
-          <button id="tabBookmarks" class="seg-btn" data-view="bookmarks" type="button" role="tab" aria-selected="false">نشان</button>
+          <button id="tabBookmarks" class="seg-btn" data-view="bookmarks" type="button" role="tab" aria-selected="false">نشان‌شده</button>
         </div>
 
-        <button id="btnChapters" class="chap-pill-btn is-hidden" type="button" aria-label="فهرست بخش‌های شاهنامه">
+        <button id="btnChapters" class="chap-pill-btn" type="button" aria-label="فهرست بخش‌های شاهنامه">
           <span id="currentChapterName">فهرست بخش‌ها</span>
           <span>▾</span>
         </button>
@@ -233,9 +236,25 @@
       <div class="setting-row">
         <div>
           <span>بازنشانی پیشرفت این قسمت</span>
-          <span class="setting-sub">بازگشت به ابتدای قسمت یکم</span>
+          <span class="setting-sub">بازگشت به ابتدای همین قسمت</span>
         </div>
         <button id="btnResetProgress" class="btn-outline" type="button">از ابتدا</button>
+      </div>
+
+      <div class="setting-row setting-row-col">
+        <div>
+          <span>منابع، حقوق صوت و حمایت از سازنده</span>
+          <span class="setting-sub">همراهِ متن‌باز، رایگان و غیررسمی — بدون میزبانی فایل صوتی</span>
+        </div>
+        <div class="credits-card credits-card-compact">
+          <p><strong>صاحب امتیاز صوت و پادکست:</strong> دکتر امیر خادم (پادکست <em>فردوسی‌خوانی</em>). صوت مستقیماً از فید رسمی پادکست پخش می‌شود و تمام حقوق صوت متعلق به سازنده است.</p>
+          <p><strong>متن شاهنامه:</strong> حکیم ابوالقاسم فردوسی — منطبق با تصحیح دکتر جلال خالقی مطلق (انتشارات سخن)، با کمک پایگاه <a href="https://ganjoor.net/ferdousi/shahname" target="_blank" rel="noopener noreferrer">گنجور</a>.</p>
+          <div class="credits-links">
+            <a class="credit-link is-primary" href="https://majera.xyz/" target="_blank" rel="noopener noreferrer">حمایت در سایت ماجرای ایران ↗</a>
+            <a class="credit-link" href="https://shows.acast.com/reading-ferdowsi" target="_blank" rel="noopener noreferrer">صفحه رسمی پادکست ↗</a>
+            <a class="credit-link" href="https://www.instagram.com/majerayeiran/" target="_blank" rel="noopener noreferrer">اینستاگرام ماجرای ایران ↗</a>
+          </div>
+        </div>
       </div>
     </div>
   </aside>
