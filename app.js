@@ -345,9 +345,16 @@
 
   async function resolveAudioUrl(ep) {
     if (ep.localAudioUrl) {
+      const host = window.location.hostname;
+      if (host === 'localhost' || host === '127.0.0.1') {
+        return ep.localAudioUrl;
+      }
       try {
-        const probe = await fetch(ep.localAudioUrl, { method: 'HEAD' });
-        if (probe.ok) return ep.localAudioUrl;
+        const probe = await fetch(ep.localAudioUrl, {
+          method: 'GET',
+          headers: { Range: 'bytes=0-15' },
+        });
+        if (probe.ok || probe.status === 206) return ep.localAudioUrl;
       } catch (_) {}
     }
     return ep.audioUrl;
@@ -374,11 +381,12 @@
 
     // Resolve same-origin local audio (dev server) or public Acast RSS stream (GitHub Pages)
     const audioSrc = await resolveAudioUrl(ep);
+    state.audioFallbackTried = false;
     audio.src = audioSrc;
     audio.preload = 'auto';
     audio.load();
     audio.playbackRate = state.speed;
-    elStatus.textContent = 'آماده پخش';
+    elStatus.textContent = '';
 
     // Restore saved episode-relative position (0 = start of episode)
     const saved = state.progress[ep.id];
@@ -583,14 +591,27 @@
     credits.setAttribute('aria-label', 'منابع و حقوق اثر');
     credits.innerHTML = `
       <h3>منابع، حقوق صوت و حمایت از سازنده</h3>
-      <p><strong>صاحب امتیاز صوت و پادکست:</strong> دکتر امیر خادم — پادکست <em>فردوسی‌خوانی (Reading Ferdowsi)</em>. این برنامه یک همراهِ متن‌باز، رایگان و غیررسمی است و <strong>هیچ فایل صوتی را میزبانی یا بازنشر نمی‌کند</strong>؛ صوت مستقیماً از فید رسمی پادکست پخش می‌شود و تمام حقوق صوت متعلق به دکتر امیر خادم است.</p>
-      <p><strong>متن شاهنامه و معانی:</strong> شاهنامه حکیم ابوالقاسم فردوسی — منطبق با تصحیح <strong>دکتر جلال خالقی مطلق</strong> (انتشارات سخن) بر اساس قرائت پادکست، با کمک پایگاه <a href="https://ganjoor.net/ferdousi/shahname" target="_blank" rel="noopener noreferrer">گنجور</a>.</p>
+      <p><strong>صاحب امتیاز صوت و پادکست:</strong> دکتر امیر خادم — پادکست <a href="https://shows.acast.com/reading-ferdowsi" rel="noopener noreferrer">فردوسی‌خوانی (Reading Ferdowsi)</a>. این برنامه یک همراهِ متن‌باز، رایگان و غیررسمی است و <strong>هیچ فایل صوتی را میزبانی یا بازنشر نمی‌کند</strong>؛ صوت مستقیماً از فید رسمی پادکست پخش می‌شود و تمام حقوق صوت متعلق به دکتر امیر خادم است.</p>
+      <p><strong>متن شاهنامه و معانی:</strong> شاهنامه حکیم ابوالقاسم فردوسی — منطبق با تصحیح <strong>دکتر جلال خالقی مطلق</strong> (انتشارات سخن) بر اساس قرائت <a href="https://shows.acast.com/reading-ferdowsi" rel="noopener noreferrer">پادکست فردوسی‌خوانی</a>، با کمک پایگاه <a href="https://ganjoor.net/ferdousi/shahname" rel="noopener noreferrer">گنجور</a>.</p>
       <div class="credits-links">
-        <a class="credit-link is-primary" href="https://majera.xyz/" target="_blank" rel="noopener noreferrer">حمایت در سایت ماجرای ایران ↗</a>
-        <a class="credit-link" href="https://shows.acast.com/reading-ferdowsi" target="_blank" rel="noopener noreferrer">صفحه رسمی پادکست (Acast) ↗</a>
-        <a class="credit-link" href="https://www.instagram.com/majerayeiran/" target="_blank" rel="noopener noreferrer">اینستاگرام ماجرای ایران ↗</a>
+        <a class="credit-link is-primary" href="https://majera.xyz/" rel="noopener noreferrer">حمایت در سایت ماجرای ایران ↗</a>
+        <a class="credit-link" href="https://shows.acast.com/reading-ferdowsi" rel="noopener noreferrer">صفحه رسمی فردوسی‌خوانی ↗</a>
+        <a class="credit-link" href="https://www.instagram.com/majerayeiran/" rel="noopener noreferrer">اینستاگرام ماجرای ایران ↗</a>
+      </div>
+      <div class="credits-copy-row">
+        <button type="button" class="mini-tool" data-copy-url="https://majera.xyz/">کپی لینک ماجرای ایران</button>
+        <button type="button" class="mini-tool" data-copy-url="https://shows.acast.com/reading-ferdowsi">کپی لینک فردوسی‌خوانی</button>
+        <button type="button" class="mini-tool" data-copy-url="https://www.instagram.com/majerayeiran/">کپی لینک اینستاگرام</button>
       </div>
     `;
+    credits.querySelectorAll('[data-copy-url]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const u = btn.getAttribute('data-copy-url');
+        if (navigator.clipboard && u) {
+          navigator.clipboard.writeText(u).then(() => showToast('لینک کپی شد')).catch(() => {});
+        }
+      });
+    });
     frag.appendChild(credits);
 
     elEpisodesView.innerHTML = '';
@@ -982,6 +1003,16 @@
   audio.addEventListener('waiting', () => { elStatus.textContent = 'در حال بارگذاری صدا...'; });
   audio.addEventListener('playing', () => { elStatus.textContent = ''; });
   audio.addEventListener('error', () => {
+    if (state.episode && !state.audioFallbackTried) {
+      const curSrc = audio.currentSrc || audio.src || '';
+      const fallback = curSrc.includes('/audio/') ? state.episode.audioUrl : state.episode.localAudioUrl;
+      if (fallback && fallback !== curSrc) {
+        state.audioFallbackTried = true;
+        audio.src = fallback;
+        audio.load();
+        return;
+      }
+    }
     const code = audio.error ? audio.error.code : 0;
     elStatus.textContent = `خطا در پخش صدا (کد ${toFa(code)})`;
     elStatus.classList.add('is-error');

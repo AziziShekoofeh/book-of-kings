@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ferdowsi-captions-v7';
+const CACHE_NAME = 'ferdowsi-captions-v8';
 const SHELL_ASSETS = [
   './',
   './index.html',
