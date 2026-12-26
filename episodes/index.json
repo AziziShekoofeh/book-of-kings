@@ -127,6 +127,105 @@
       "commentary": 291,
       "file": "episodes/ep011.json",
       "srt": "subtitles/ep011.srt"
+    },
+    {
+      "id": "ep012",
+      "number": 12,
+      "title": "دوازدهم: داستان تولد رستم",
+      "subtitle": "زادن رستم تهمتن، پرورش او و پایان پادشاهی منوچهر",
+      "duration": 3658.43,
+      "verses": 263,
+      "commentary": 253,
+      "file": "episodes/ep012.json",
+      "srt": "subtitles/ep012.srt"
+    },
+    {
+      "id": "ep013",
+      "number": 13,
+      "title": "سیزدهم: داستان حمله‌ی افراسیاب به ایران",
+      "subtitle": "پادشاهی نوذر، شورش پشنگ و لشکرکشی افراسیاب به ایران",
+      "duration": 2872.58,
+      "verses": 207,
+      "commentary": 185,
+      "file": "episodes/ep013.json",
+      "srt": "subtitles/ep013.srt"
+    },
+    {
+      "id": "ep014",
+      "number": 14,
+      "title": "چهاردهم: داستان پیروزی افراسیاب بر ایران",
+      "subtitle": "شکست و اسارت نوذر، کشته شدن او و بر تخت نشستن زو تهماسب",
+      "duration": 3947.19,
+      "verses": 325,
+      "commentary": 237,
+      "file": "episodes/ep014.json",
+      "srt": "subtitles/ep014.srt"
+    },
+    {
+      "id": "ep015",
+      "number": 15,
+      "title": "پانزدهم: مقدمه‌ی داستان رستم و افراسیاب",
+      "subtitle": "پادشاهی گرشاسپ، گزیدن رخش و آوردن کیقباد از البرزکوه",
+      "duration": 2271.19,
+      "verses": 104,
+      "commentary": 197,
+      "file": "episodes/ep015.json",
+      "srt": "subtitles/ep015.srt"
+    },
+    {
+      "id": "ep016",
+      "number": 16,
+      "title": "شانزدهم: داستان نبرد رستم و افراسیاب",
+      "subtitle": "نبرد نخست رستم و افراسیاب، آشتی ایران و توران و پایان کیقباد",
+      "duration": 2312.9,
+      "verses": 179,
+      "commentary": 143,
+      "file": "episodes/ep016.json",
+      "srt": "subtitles/ep016.srt"
+    },
+    {
+      "id": "ep017",
+      "number": 17,
+      "title": "هفدهم: شروع داستان نبرد مازندران",
+      "subtitle": "پادشاهی کیکاووس، فریب دیو رامشگر و لشکرکشی به مازندران",
+      "duration": 3019.59,
+      "verses": 234,
+      "commentary": 185,
+      "file": "episodes/ep017.json",
+      "srt": "subtitles/ep017.srt"
+    },
+    {
+      "id": "ep018",
+      "number": 18,
+      "title": "هجدهم: داستان هفت خان رستم",
+      "subtitle": "سفر پرخطر رستم به مازندران و گذر از شش خان نخست",
+      "duration": 3369.32,
+      "verses": 241,
+      "commentary": 225,
+      "file": "episodes/ep018.json",
+      "srt": "subtitles/ep018.srt"
+    },
+    {
+      "id": "ep019",
+      "number": 19,
+      "title": "نوزدهم: پایان داستان نبرد مازندران",
+      "subtitle": "خان هفتم، نبرد رستم با دیو سپید و رهایی کیکاووس شاه",
+      "duration": 3550.5,
+      "verses": 299,
+      "commentary": 223,
+      "file": "episodes/ep019.json",
+      "srt": "subtitles/ep019.srt"
+    },
+    {
+      "id": "ep020",
+      "number": 20,
+      "title": "بیستم: داستان نبرد هاماوران",
+      "subtitle": "لشکرکشی کیکاووس به هاماوران، داستان سودابه و پیروزی رستم",
+      "duration": 3508.91,
+      "verses": 311,
+      "commentary": 210,
+      "file": "episodes/ep020.json",
+      "srt": "subtitles/ep020.srt"
     }
   ]
 }

@@ -31,7 +31,7 @@ RSS_URL = "https://feeds.acast.com/public/shows/reading-ferdowsi"
 SR = 16000
 
 # (episode_number, rss_1based_index, ganjoor_slugs)
-# Note: RSS #10 is a special Saadi episode, so Shahnameh Ep 10 = RSS #11, Ep 11 = RSS #12
+# Note: RSS #10 is a special Saadi episode, so Shahnameh Ep 10 = RSS #11, ..., Ep 20 = RSS #21
 BATCH_PLAN = [
     (2, 2, ["hushang", "tahmoores", "jamshid"]),
     (3, 3, ["zahak"]),
@@ -43,6 +43,15 @@ BATCH_PLAN = [
     (9, 9, ["manoochehr"]),
     (10, 11, ["manoochehr"]),
     (11, 12, ["manoochehr"]),
+    (12, 13, ["manoochehr"]),
+    (13, 14, ["nozar"]),
+    (14, 15, ["nozar", "zutahmasb", "garshasp"]),
+    (15, 16, ["garshasp", "kqobad"]),
+    (16, 17, ["kqobad"]),
+    (17, 18, ["kkavoos"]),
+    (18, 19, ["kkavoos"]),
+    (19, 20, ["kkavoos"]),
+    (20, 21, ["hamavaran"]),
 ]
 
 DIAC = re.compile(r"[\u064B-\u065F\u0670\u0640\u200c\u200d]")
@@ -389,7 +398,14 @@ def detect_postroll_end(segs: list[dict], ep_start_sec: float, itunes_dur: float
         if total_dur - s["start"] > 180.0:
             break
         txt = s["text"]
-        if any(k in txt for k in ("خدانگهدار", "خداحافظ", "بدرود", "هفته آینده", "قسمت آینده", "قسمت بعدی", "قسمت بعد")):
+        if any(
+            k in txt
+            for k in (
+                "خدانگهدار", "خدا نگه", "نگهدار", "نگه دار", "خداحافظ", "بدرود",
+                "هفته آینده", "هفته ی آینده", "قسمت آینده", "قسمت بعدی", "قسمت بعد",
+                "فعلا", "فعلاً",
+            )
+        ):
             signoff_idx = i
             break
     if signoff_idx >= 0 and signoff_idx < len(segs) - 1:
