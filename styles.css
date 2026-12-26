@@ -1138,9 +1138,3 @@ button, input, select {
   border-color: var(--accent);
   color: var(--accent);
 }
-.credits-copy-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 2px;
-}

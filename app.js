@@ -598,20 +598,7 @@
         <a class="credit-link" href="https://shows.acast.com/reading-ferdowsi" rel="noopener noreferrer">صفحه رسمی فردوسی‌خوانی ↗</a>
         <a class="credit-link" href="https://www.instagram.com/majerayeiran/" rel="noopener noreferrer">اینستاگرام ماجرای ایران ↗</a>
       </div>
-      <div class="credits-copy-row">
-        <button type="button" class="mini-tool" data-copy-url="https://majera.xyz/">کپی لینک ماجرای ایران</button>
-        <button type="button" class="mini-tool" data-copy-url="https://shows.acast.com/reading-ferdowsi">کپی لینک فردوسی‌خوانی</button>
-        <button type="button" class="mini-tool" data-copy-url="https://www.instagram.com/majerayeiran/">کپی لینک اینستاگرام</button>
-      </div>
     `;
-    credits.querySelectorAll('[data-copy-url]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const u = btn.getAttribute('data-copy-url');
-        if (navigator.clipboard && u) {
-          navigator.clipboard.writeText(u).then(() => showToast('لینک کپی شد')).catch(() => {});
-        }
-      });
-    });
     frag.appendChild(credits);
 
     elEpisodesView.innerHTML = '';
