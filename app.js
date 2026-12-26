@@ -315,10 +315,6 @@
     const res = await fetch('episodes/index.json');
     if (!res.ok) throw new Error('فهرست قسمت‌ها بارگذاری نشد');
     state.catalog = await res.json();
-    elPodcastName.textContent = state.catalog.podcast.title;
-    if (elEpCountBadge) {
-      elEpCountBadge.textContent = `· ${toFa(state.catalog.episodes.length)} قسمت ▾`;
-    }
 
     const params = new URLSearchParams(window.location.search);
     const reqId = params.get('ep');
@@ -441,18 +437,15 @@
     const inEpisodes = state.view === 'episodes';
     if (elBackToIndex) elBackToIndex.classList.toggle('is-hidden', inEpisodes);
     if (elModeRow) elModeRow.classList.toggle('is-hidden', inEpisodes);
+    if (elScreenModeBtn) elScreenModeBtn.classList.toggle('is-hidden', inEpisodes);
     if (inEpisodes) {
       elEpTitle.textContent = state.catalog ? state.catalog.podcast.title : 'فردوسی‌خوانی';
-      if (elPodcastName) elPodcastName.textContent = state.catalog ? state.catalog.podcast.host : 'دکتر امیر خادم';
-      if (elEpCountBadge && state.catalog) {
-        elEpCountBadge.textContent = `· ${toFa(state.catalog.episodes.length)} قسمت`;
-      }
+      if (elPodcastName) elPodcastName.textContent = 'شاهنامه‌خوانی با دکتر امیر خادم';
+      if (elEpCountBadge) elEpCountBadge.textContent = '';
     } else {
       elEpTitle.textContent = state.episode ? state.episode.title : 'در حال بارگذاری...';
-      if (elPodcastName) elPodcastName.textContent = 'همه قسمت‌ها';
-      if (elEpCountBadge && state.catalog) {
-        elEpCountBadge.textContent = `(${toFa(state.catalog.episodes.length)})`;
-      }
+      if (elPodcastName) elPodcastName.textContent = 'فهرست قسمت‌ها';
+      if (elEpCountBadge) elEpCountBadge.textContent = '';
     }
   }
 
@@ -506,46 +499,34 @@
       ? eps.filter((e) => normSearch(`${e.title} ${e.subtitle}`).includes(q))
       : eps;
 
-    const totalVerses = eps.reduce((acc, e) => acc + (e.verses || 0), 0);
-    const totalSec = eps.reduce((acc, e) => acc + (e.duration || 0), 0);
-    const totalHrs = (totalSec / 3600).toFixed(1).replace('.0', '');
-
     const activeEp = state.episode
       ? eps.find((e) => e.id === state.episode.id)
-      : eps[0];
+      : null;
     const activeProg = activeEp ? state.progress[activeEp.id] : null;
-    const hasResume = activeProg && activeProg.time > 15;
+    const hasResume = !q && activeEp && activeProg && activeProg.time > 15;
 
     const frag = document.createDocumentFragment();
 
-    const hero = document.createElement('div');
-    hero.className = 'ep-hero';
-    hero.innerHTML = `
-      <div class="ep-hero-top">
-        <div>
-          <h2>فهرست قسمت‌های فردوسی‌خوانی</h2>
-          <p class="ep-hero-sub">${escapeHtml(state.catalog.podcast.host)} · ${escapeHtml(state.catalog.podcast.edition || 'تصحیح خالقی مطلق')}</p>
+    // Production-style: only show a sleek Continue Listening card if the user has saved progress
+    if (hasResume) {
+      const pct = activeProg.duration ? Math.min(100, Math.round((activeProg.time / activeProg.duration) * 100)) : 0;
+      const resume = document.createElement('button');
+      resume.type = 'button';
+      resume.className = 'resume-card';
+      resume.innerHTML = `
+        <div class="resume-card-body">
+          <div class="resume-kicker">ادامه شنیدن · دقیقه <span class="ltr-num">${fmtClock(activeProg.time)}</span></div>
+          <div class="resume-title">${escapeHtml(activeEp.title)}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
         </div>
-      </div>
-      <div class="ep-hero-stats">
-        <span class="ep-stat-chip">${toFa(eps.length)} قسمت آماده</span>
-        <span class="ep-stat-chip">${toFa(totalVerses.toLocaleString('en-US'))} بیت شاهنامه</span>
-        <span class="ep-stat-chip">${toFa(totalHrs)} ساعت صوت همگام</span>
-      </div>
-      ${activeEp ? `<button type="button" class="ep-resume-cta" id="btnHeroResume">${
-        hasResume
-          ? `▶ ادامه ${escapeHtml(activeEp.title.split(':')[0])} (${toFa(fmtClock(activeProg.time))})`
-          : `▶ باز کردن ${escapeHtml(activeEp.title)}`
-      }</button>` : ''}
-    `;
-    const btnResume = hero.querySelector('#btnHeroResume');
-    if (btnResume && activeEp) {
-      btnResume.addEventListener('click', () => {
+        <span class="resume-play-pill" aria-hidden="true">▶</span>
+      `;
+      resume.addEventListener('click', () => {
         setView('stream');
-        if (hasResume) playAudio();
+        playAudio();
       });
+      frag.appendChild(resume);
     }
-    frag.appendChild(hero);
 
     if (q) {
       elSearchMeta.style.display = 'block';
@@ -566,20 +547,21 @@
         const prog = state.progress[ep.id];
         const pct = prog && prog.duration ? Math.min(100, Math.round((prog.time / prog.duration) * 100)) : 0;
         const isCurrent = state.episode && state.episode.id === ep.id;
+        const isPlaying = isCurrent && !audio.paused;
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = `ep-card ${isCurrent ? 'is-current' : ''}`;
+        card.className = `ep-card ${isPlaying ? 'is-current' : ''}`;
         card.innerHTML = `
           <span class="ep-num-badge">${toFa(ep.number)}</span>
           <div class="ep-card-body">
             <div class="ep-card-title">${escapeHtml(ep.title)}</div>
             <div class="ep-card-sub">${escapeHtml(ep.subtitle)}</div>
             <div class="ep-card-meta">
-              <span>${toFa(ep.verses)} بیت</span>
-              <span>·</span>
               <span class="ltr-num">${fmtClock(ep.duration)}</span>
-              ${isCurrent ? `<span>·</span><span class="ep-playing-tag">${!audio.paused ? 'در حال پخش' : 'انتخاب‌شده'}</span>` : ''}
-              ${pct > 2 ? `<span>·</span><span>${toFa(pct)}٪ شنیده شده</span>` : ''}
+              <span>·</span>
+              <span>${toFa(ep.verses)} بیت</span>
+              ${isPlaying ? '<span>·</span><span class="ep-playing-tag">در حال پخش</span>' : ''}
+              ${pct > 2 ? `<span>·</span><span>${toFa(pct)}٪</span>` : ''}
             </div>
             ${pct > 0 ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>` : ''}
           </div>
