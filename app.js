@@ -349,13 +349,6 @@
       if (host === 'localhost' || host === '127.0.0.1') {
         return ep.localAudioUrl;
       }
-      try {
-        const probe = await fetch(ep.localAudioUrl, {
-          method: 'GET',
-          headers: { Range: 'bytes=0-15' },
-        });
-        if (probe.ok || probe.status === 206) return ep.localAudioUrl;
-      } catch (_) {}
     }
     return ep.audioUrl;
   }
@@ -950,12 +943,16 @@
   function updateMediaSession() {
     if (!('mediaSession' in navigator) || !state.episode) return;
     try {
-      const iconUrl = new URL('icons/icon.svg', window.location.href).href;
+      const icon192 = new URL('icons/icon-192.png', window.location.href).href;
+      const icon512 = new URL('icons/icon-512.png', window.location.href).href;
       navigator.mediaSession.metadata = new MediaMetadata({
         title: state.episode.title,
         artist: state.episode.host,
         album: state.episode.podcast,
-        artwork: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }],
+        artwork: [
+          { src: icon192, sizes: '192x192', type: 'image/png' },
+          { src: icon512, sizes: '512x512', type: 'image/png' },
+        ],
       });
       navigator.mediaSession.setActionHandler('play', () => playAudio());
       navigator.mediaSession.setActionHandler('pause', () => audio.pause());
@@ -1207,6 +1204,11 @@
       showToast(SCREEN_MODE_TOAST[state.screenMode]);
     });
   });
+  document.getElementById('btnOffsetMinus10')?.addEventListener('click', () => {
+    state.manualOffset -= 10;
+    applyPrefsToDOM();
+    syncActiveCue(false);
+  });
   document.getElementById('btnOffsetMinus').addEventListener('click', () => {
     state.manualOffset -= 1;
     applyPrefsToDOM();
@@ -1214,6 +1216,11 @@
   });
   document.getElementById('btnOffsetPlus').addEventListener('click', () => {
     state.manualOffset += 1;
+    applyPrefsToDOM();
+    syncActiveCue(false);
+  });
+  document.getElementById('btnOffsetPlus10')?.addEventListener('click', () => {
+    state.manualOffset += 10;
     applyPrefsToDOM();
     syncActiveCue(false);
   });

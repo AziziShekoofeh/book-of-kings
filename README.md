@@ -1,45 +1,46 @@
-# فردوسی‌خوانی — همراهِ صوتی و زیرنویس فارسی شاهنامه
-# Ferdowsi Captions (Phone-First Open-Source PWA)
+# فردوسی‌خوانی — Book of Kings
+# Synced Persian Shahnameh Companion PWA
 
-An open-source, mobile-first Progressive Web App (PWA) for listening to Dr. Amir Khadem's **[Reading Ferdowsi (فردوسی‌خوانی)](https://feeds.acast.com/public/shows/reading-ferdowsi)** podcast with **synchronized Persian Shahnameh verses**, plain-Persian verse meanings, and Dr. Khadem's spoken explanations right in front of you—no physical copy of the Shahnameh needed.
+An unofficial, open-source, mobile-first Progressive Web App (PWA) for listening to Dr. Amir Khadem's **[Reading Ferdowsi (فردوسی‌خوانی)](https://shows.acast.com/reading-ferdowsi)** podcast with **synchronized Persian Shahnameh verses**, plain-Persian verse meanings, and Dr. Khadem's spoken explanations right in front of you — no physical copy of the Shahnameh needed.
+
+> **Live App:** https://azizishekoofeh.github.io/book-of-kings/  
+> **Included:** Episodes **1–20** (**4,916** Shahnameh couplets, **~20 hours** of synced Persian audio).
 
 ## Features
 
-- **Built-in Podcast Audio Player**: Streams directly from the official public *Reading Ferdowsi* Acast RSS feed (no manual syncing with Spotify required), with automatic pre-roll duration compensation.
-- **Phone-First PWA**: Installable directly to your iPhone or Android Home Screen via Safari / Chrome, with lock-screen & headphone controls (`MediaSession` API).
-- **Remembers Where You Left Off**: Saves your playback timestamp per episode, speed, theme, font size, and bookmarked Shahnameh couplets locally (`localStorage`).
+- **Zero Audio Re-Hosting**: Streams directly from the official public *Reading Ferdowsi* Acast RSS feed (`https://feeds.acast.com/public/shows/reading-ferdowsi`) — every play goes to the creator's official feed, with automatic pre-roll duration compensation and `±1s` / `±10s` fine sync controls.
+- **Installable Phone App (PWA / WebAPK)**: Install directly to your Android or iPhone Home Screen via Chrome or Safari, with full-screen mode, background playback, and lock-screen / Bluetooth controls (`MediaSession` API).
+- **Remembers Where You Left Off**: Saves playback position per episode, speed, theme, font size, screen behavior, and bookmarked Shahnameh couplets locally (`localStorage`).
+- **4-Mode Screen Control**: Keep screen awake while listening, awake only during Shahnameh verses, Study Mode (auto-pause on screen lock), or normal background playback.
 - **Two Reading Modes**:
-  - **همراه (Follow-Along)**: Full chronological Shahnameh couplets + Amir Khadem's commentary, with tap-any-verse to seek and a floating *"بازگشت به صدای فعلی"* button if you scroll away.
-  - **زیرنویس (Focused Caption Mode)**: Large, distraction-free live lyrics view for hands-free listening.
+  - **همراه (Follow-Along)**: Full chronological Shahnameh couplets + commentary, tap any verse to seek, plus a floating *"بازگشت به صدای فعلی"* button.
+  - **زیرنویس (Focused Caption Mode)**: Large, distraction-free live lyrics view.
 - **Plain-Persian Meanings (`معنی`)**: Toggle concise Persian paraphrases under any Shahnameh couplet.
-- **Reusable Episode Pipeline**: Generate aligned JSON & `.srt` files for Episodes 2–179 with one command.
+- **Reusable Episode Pipeline**: Extract aligned JSON & `.srt` files for additional episodes automatically.
 
 ---
 
-## Install on Your Phone (Free via GitHub Pages)
+## Install on Your Phone
 
-1. Push this repository to GitHub.
-2. In your repository **Settings → Pages**, set **Source** to **GitHub Actions**.
-3. The included workflow (`.github/workflows/deploy.yml`) publishes your live URL at `https://<your-username>.github.io/<repo-name>/`.
-4. Open the URL on your phone:
-   - **iPhone (Safari)**: Tap **Share → Add to Home Screen**.
-   - **Android (Chrome)**: Tap **Menu (⋮) → Install app / Add to Home screen**.
+Open **https://azizishekoofeh.github.io/book-of-kings/** on your phone:
+- **Android (Chrome)**: Tap **Menu (`⋮`) → Install app** (or **Add to Home screen**).
+- **iPhone (Safari)**: Tap **Share → Add to Home Screen**.
 
 ---
 
 ## Run Locally
 
-Zero build step required—just serve the repository root:
+Zero build step required — run the included HTTP/1.1 Range server:
 
 ```bash
-python3 -m http.server 8000
+python3 server.py --port 8765
 ```
 
-Then open `http://localhost:8000`.
+Then open `http://localhost:8765`.
 
 ---
 
-## Adding Episode 2, 3, … (Reusable Pipeline)
+## Adding More Episodes (Reusable Pipeline)
 
 Install the Python pipeline dependencies once:
 
@@ -47,28 +48,21 @@ Install the Python pipeline dependencies once:
 pip install -r pipeline/requirements.txt
 ```
 
-Generate captions & aligned Shahnameh couplets for any episode (for example, Episode 2 — *داستان هوشنگ و طهمورت و جمشید*):
+Generate captions & aligned Shahnameh couplets for any episode:
 
 ```bash
 python pipeline/process_episode.py \
   --episode 2 \
-  --ganjoor hooshang tahmoores jamshid
+  --ganjoor hushang tahmoores jamshid
 ```
 
-This automatically:
-1. Fetches the episode metadata & official MP3 stream URL from the *Reading Ferdowsi* RSS feed.
-2. Transcribes the Persian audio using **[Taraneh-WBase](https://huggingface.co/areffarhadi/Taraneh-WBase)** (`faster-whisper` CTranslate2 int8, multi-worker VAD).
-3. Fetches canonical Shahnameh verses & Persian summaries from the public **[Ganjoor API](https://api.ganjoor.net)**.
-4. Aligns spoken recitation to canonical couplets via weighted Longest Increasing Subsequence.
-5. Writes `episodes/ep002.json`, `subtitles/ep002.srt`, and adds Episode 2 to `episodes/index.json`.
-
-Commit and push—your phone PWA updates automatically!
+Or run the batch extractor (`pipeline/batch_episodes.py`). Commit and push — GitHub Actions (`.github/workflows/deploy.yml`) automatically updates the live phone app!
 
 ---
 
-## Credits & Licensing
+## Credits, Audio Ownership & Support
 
-- **Code**: MIT License (see `LICENSE`).
-- **Podcast Audio**: Streamed directly from the official public RSS feed of *Reading Ferdowsi (فردوسی‌خوانی)* by **Dr. Amir Khadem** (no audio files are re-hosted in this repository).
-- **Shahnameh Text & Paraphrases**: Public domain poetry by Hakim Abolqasem Ferdowsi, aligned via [Ganjoor](https://ganjoor.net) and adapted to Dr. Jalal Khaleghi-Motlagh's critical edition where recited.
+- **Podcast & Audio Owner**: All podcast audio and spoken commentary belong to **Dr. Amir Khadem** ([Reading Ferdowsi / فردوسی‌خوانی](https://shows.acast.com/reading-ferdowsi)). This project is an unofficial, free, non-commercial companion app and hosts **zero** audio files. Support Dr. Amir Khadem directly at **[سایت ماجرای ایران (majera.xyz)](https://majera.xyz/)** and on **[Instagram (@majerayeiran)](https://www.instagram.com/majerayeiran/)**.
+- **Shahnameh Text & Paraphrases**: Public domain poetry by Hakim Abolqasem Ferdowsi, following **Dr. Jalal Khaleghi-Motlagh's critical edition** (*انتشارات سخن*) as recited in the podcast, with verse lookup & plain-Persian summaries assisted by **[Ganjoor](https://ganjoor.net/ferdousi/shahname)**.
 - **Persian ASR**: [Taraneh-WBase](https://huggingface.co/areffarhadi/Taraneh-WBase) by Aref Farhadipour (MIT License).
+- **App & Pipeline Code**: MIT License (see [LICENSE](LICENSE)).
