@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>فردوسی‌خوانی — همراهِ صوتی و زیرنویس فارسی شاهنامه</title>
-  <meta name="description" content="اپلیکیشن متن‌باز و موبایل‌محور برای شنیدن پادکست فردوسی‌خوانی (امیر خادم) همراه با ابیات همگام‌شدهٔ شاهنامه فردوسی و زیرنویس فارسی." />
-  <meta name="theme-color" content="#1b3b6f" />
+  <meta name="description" content="اپلیکیشن متن‌باز و موبایل‌محور برای شنیدن پادکست فردوسی‌خوانی (دکتر امیر خادم) همراه با ابیات همگام‌شدهٔ شاهنامه فردوسی و زیرنویس فارسی." />
+  <meta name="theme-color" content="#d9dfd9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="فردوسی‌خوانی" />
@@ -17,56 +17,78 @@
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <!-- Sticky Mobile Top Header -->
+<body class="mode-shell">
+  <!-- Sticky Top Header -->
   <header class="app-header">
-    <div class="header-inner">
-      <button id="btnBackToIndex" class="back-nav-btn is-hidden" type="button" aria-label="بازگشت به فهرست قسمت‌ها" title="فهرست قسمت‌ها">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-
-      <button id="btnEpisodes" class="ep-trigger" type="button" aria-label="فهرست همه قسمت‌های پادکست">
-        <span class="ep-kicker">
-          <span id="podcastName">فردوسی‌خوانی</span>
-          <span class="ep-kicker-pill" id="epCountBadge"></span>
+    <!-- Minimal Library Shell Header (Ketabjibi style) -->
+    <div id="shellHeader" class="header-inner shell-header">
+      <div class="brand-lockup" id="btnBrandHome" role="button" tabindex="0" aria-label="خانه فردوسی‌خوانی">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M4 6.5C6.5 5.2 9.5 5.4 12 7c2.5-1.6 5.5-1.8 8-0.5V18c-2.5-1.3-5.5-1-8 .6-2.5-1.6-5.5-1.9-8-.6V6.5z" stroke-linejoin="round"/>
+            <path d="M12 7v11.6" stroke-linecap="round"/>
+          </svg>
         </span>
-        <h1 id="episodeTitle" class="ep-title">در حال بارگذاری...</h1>
-      </button>
+        <span class="brand-wordmark">فردوسی‌خوانی</span>
+      </div>
 
       <div class="header-actions">
-        <button id="btnScreenMode" class="icon-btn" type="button" aria-label="حالت روشن ماندن صفحه یا توقف مطالعه" title="رفتار صفحه هنگام پخش">
-          <svg id="screenModeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4" stroke-linecap="round"/></svg>
+        <button id="btnShellTheme" class="circle-icon-btn" type="button" aria-label="تغییر حالت شب و روز" title="حالت شب / روز">
+          <svg class="js-theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <button id="btnSearchToggle" class="icon-btn" type="button" aria-label="جستجو در ابیات و توضیحات" title="جستجو">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
-        </button>
-        <button id="btnThemeToggle" class="icon-btn" type="button" aria-label="تغییر حالت شب و روز" title="حالت شب / روز">
-          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <button id="btnSettings" class="icon-btn" type="button" aria-label="تنظیمات و منابع" title="تنظیمات و منابع">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16M4 17h16" stroke-linecap="round"/><circle cx="9" cy="7" r="2.2" fill="var(--bg-elevated)"/><circle cx="15" cy="17" r="2.2" fill="var(--bg-elevated)"/></svg>
+        <button id="btnShellSettings" class="circle-icon-btn" type="button" aria-label="تنظیمات و منابع" title="تنظیمات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
     </div>
 
-    <div id="subHeader" class="sub-header">
-      <div id="modeRow" class="mode-row is-hidden">
-        <div class="segmented" role="tablist" aria-label="حالت نمایش قسمت">
-          <button id="tabStream" class="seg-btn is-active" data-view="stream" type="button" role="tab" aria-selected="true">همراه</button>
-          <button id="tabFocus" class="seg-btn" data-view="focus" type="button" role="tab" aria-selected="false">زیرنویس</button>
-          <button id="tabBookmarks" class="seg-btn" data-view="bookmarks" type="button" role="tab" aria-selected="false">نشان‌شده</button>
-        </div>
-
-        <button id="btnChapters" class="chap-pill-btn" type="button" aria-label="فهرست بخش‌های شاهنامه">
-          <span id="currentChapterName">فهرست بخش‌ها</span>
-          <span>▾</span>
+    <!-- Episode Reader Top Header (shown only when inside an episode) -->
+    <div id="readerHeader" class="reader-header is-hidden">
+      <div class="header-inner">
+        <button id="btnBackToIndex" class="circle-icon-btn back-nav-btn" type="button" aria-label="بازگشت" title="بازگشت به فهرست">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
+
+        <button id="btnEpisodes" class="ep-trigger" type="button" aria-label="بازگشت به فهرست قسمت‌ها">
+          <span class="ep-kicker" id="podcastName">فهرست قسمت‌ها</span>
+          <h1 id="episodeTitle" class="ep-title">در حال بارگذاری...</h1>
+        </button>
+
+        <div class="header-actions">
+          <button id="btnScreenMode" class="circle-icon-btn" type="button" aria-label="حالت روشن ماندن صفحه یا توقف مطالعه" title="رفتار صفحه هنگام پخش">
+            <svg id="screenModeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4" stroke-linecap="round"/></svg>
+          </button>
+          <button id="btnSearchToggle" class="circle-icon-btn" type="button" aria-label="جستجو در ابیات و توضیحات" title="جستجو">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
+          </button>
+          <button id="btnThemeToggle" class="circle-icon-btn" type="button" aria-label="تغییر حالت شب و روز" title="حالت شب / روز">
+            <svg class="js-theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="btnSettings" class="circle-icon-btn" type="button" aria-label="تنظیمات و منابع" title="تنظیمات">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
       </div>
 
-      <div id="searchBar" class="search-bar">
-        <div class="search-input-wrap">
-          <input id="searchInput" class="search-input" type="search" placeholder="جستجو در ابیات و توضیحات (مثلاً گیومرت، خرد، زال)..." autocomplete="off" />
-          <button id="btnSearchClear" class="search-clear" type="button" aria-label="پاک کردن جستجو" hidden>✕</button>
+      <div id="subHeader" class="sub-header">
+        <div id="modeRow" class="mode-row">
+          <div class="segmented" role="tablist" aria-label="حالت نمایش قسمت">
+            <button id="tabStream" class="seg-btn is-active" data-view="stream" type="button" role="tab" aria-selected="true">همراه</button>
+            <button id="tabFocus" class="seg-btn" data-view="focus" type="button" role="tab" aria-selected="false">زیرنویس</button>
+            <button id="tabBookmarks" class="seg-btn" data-view="bookmarks" type="button" role="tab" aria-selected="false">نشان‌شده</button>
+          </div>
+
+          <button id="btnChapters" class="chap-pill-btn" type="button" aria-label="فهرست بخش‌های شاهنامه">
+            <span id="currentChapterName">فهرست بخش‌ها</span>
+            <span>▾</span>
+          </button>
+        </div>
+
+        <div id="searchBar" class="search-bar">
+          <div class="search-input-wrap">
+            <input id="searchInput" class="search-input" type="search" placeholder="جستجو در ابیات و توضیحات این قسمت..." autocomplete="off" />
+            <button id="btnSearchClear" class="search-clear" type="button" aria-label="پاک کردن جستجو" hidden>✕</button>
+          </div>
         </div>
       </div>
     </div>
@@ -74,7 +96,7 @@
 
   <!-- Main Content -->
   <main class="app-main">
-    <!-- Optional Pre-roll / Resume Notice -->
+    <!-- Optional Resume Notice (inside reader) -->
     <div id="noticeBanner" class="notice-banner is-hidden">
       <span id="noticeText" class="notice-text"></span>
       <button id="noticeAction" class="notice-btn" type="button"></button>
@@ -83,13 +105,22 @@
     <!-- Search Result Count -->
     <div id="searchMeta" class="audio-status" style="text-align:right; margin-bottom:8px; display:none;"></div>
 
-    <!-- Episodes Index View (Home / Library) -->
-    <section id="episodesView" class="episodes-view" aria-label="فهرست قسمت‌های فردوسی‌خوانی"></section>
+    <!-- Shell Tab 1: Home (Ketabjibi Editorial Shelves + Smart Top Card) -->
+    <section id="homeView" class="shell-view" aria-label="خانه فردوسی‌خوانی"></section>
 
-    <!-- Stream View (Follow-Along Book + Commentary, and Bookmarks) -->
+    <!-- Shell Tab 2: All Episodes (Filterable by Shahnameh Story Arc) -->
+    <section id="allEpisodesView" class="shell-view is-hidden" aria-label="همهٔ قسمت‌ها"></section>
+
+    <!-- Shell Tab 3: My Library (In-Progress, Bookmarks, Drive Sync) -->
+    <section id="libraryView" class="shell-view is-hidden" aria-label="کتابخانهٔ من"></section>
+
+    <!-- Shell Tab 4: Global Search -->
+    <section id="searchView" class="shell-view is-hidden" aria-label="جستجو در شاهنامه"></section>
+
+    <!-- Reader: Stream View (Follow-Along Book + Commentary, and Bookmarks) -->
     <section id="streamView" class="stream-view is-hidden" aria-live="off"></section>
 
-    <!-- Focused Live Caption View (Lyrics Style) -->
+    <!-- Reader: Focused Live Caption View (Lyrics Style) -->
     <section id="focusView" class="focus-view" aria-live="polite">
       <div id="focusPrev" class="focus-neighbor"></div>
       <div id="focusCurrent" class="focus-current">
@@ -101,12 +132,49 @@
     </section>
   </main>
 
-  <!-- Floating Back-to-Live Pill -->
+  <!-- Floating Back-to-Live Pill (inside reader) -->
   <button id="btnBackToLive" class="back-to-live" type="button">بازگشت به صدای فعلی ↓</button>
 
-  <!-- Fixed Bottom Audio Player Dock -->
-  <footer class="player-dock" aria-label="پخش‌کننده صوتی پادکست">
-    <audio id="audioPlayer" preload="metadata" playsinline></audio>
+  <!-- Single Shared Audio Element -->
+  <audio id="audioPlayer" preload="metadata" playsinline></audio>
+
+  <!-- Shell Floating Mini-Player + 4-Tab Bottom Navigation Bar -->
+  <div id="shellBottom" class="shell-bottom">
+    <div id="miniPlayerWrap" class="mini-player-wrap is-hidden">
+      <div id="miniPlayer" class="mini-player" role="button" tabindex="0" aria-label="باز کردن پخش‌کننده قسمت جاری">
+        <div id="miniArt" class="mini-art"></div>
+        <div class="mini-meta">
+          <div id="miniTitle" class="mini-title">فردوسی‌خوانی</div>
+          <div id="miniSub" class="mini-sub">آماده پخش</div>
+        </div>
+        <button id="btnMiniPlay" class="mini-play-btn" type="button" aria-label="پخش یا توقف">
+          <svg id="miniPlayGlyph" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="bottomNav" class="bottom-nav" aria-label="منوی اصلی">
+      <button class="bnav-btn is-active" data-shell="home" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m3 10.5 9-7.5 9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linejoin="round"/></svg>
+        <span>خانه</span>
+      </button>
+      <button class="bnav-btn" data-shell="all" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6.5C6.5 5.2 9.5 5.4 12 7c2.5-1.6 5.5-1.8 8-0.5V18c-2.5-1.3-5.5-1-8 .6-2.5-1.6-5.5-1.9-8-.6V6.5z" stroke-linejoin="round"/><path d="M12 7v11.6" stroke-linecap="round"/></svg>
+        <span>همهٔ قسمت‌ها</span>
+      </button>
+      <button class="bnav-btn" data-shell="library" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 4h12v17l-6-4-6 4V4z" stroke-linejoin="round"/></svg>
+        <span>کتابخانهٔ من</span>
+      </button>
+      <button class="bnav-btn" data-shell="search" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
+        <span>جستجو</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Reader Fixed Bottom Audio Player Dock (shown only inside an episode) -->
+  <footer id="playerDock" class="player-dock is-hidden" aria-label="پخش‌کننده صوتی پادکست">
     <div class="dock-inner">
       <div class="scrubber-row">
         <input id="scrubber" class="scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="نوار زمان پخش" />
@@ -136,16 +204,6 @@
   <!-- Bottom Sheet Backdrop -->
   <div id="sheetBackdrop" class="sheet-backdrop"></div>
 
-  <!-- Episodes Bottom Sheet -->
-  <aside id="sheetEpisodes" class="sheet" role="dialog" aria-modal="true" aria-label="قسمت‌های پادکست" aria-hidden="true" inert>
-    <div class="sheet-handle"></div>
-    <div class="sheet-header">
-      <h3>قسمت‌های فردوسی‌خوانی</h3>
-      <button class="sheet-close" data-close-sheet type="button" aria-label="بستن">✕</button>
-    </div>
-    <div id="episodesList" class="sheet-body"></div>
-  </aside>
-
   <!-- Chapters Bottom Sheet -->
   <aside id="sheetChapters" class="sheet" role="dialog" aria-modal="true" aria-label="فهرست بخش‌های قسمت" aria-hidden="true" inert>
     <div class="sheet-handle"></div>
@@ -154,6 +212,47 @@
       <button class="sheet-close" data-close-sheet type="button" aria-label="بستن">✕</button>
     </div>
     <div id="chaptersList" class="sheet-body"></div>
+  </aside>
+
+  <!-- Sync & Backup Bottom Sheet (Google Drive + Local JSON Backup) -->
+  <aside id="sheetSync" class="sheet" role="dialog" aria-modal="true" aria-label="ذخیره و همگام‌سازی پیشرفت" aria-hidden="true" inert>
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3>ذخیرهٔ پیشرفت روی دستگاه‌های دیگر</h3>
+      <button class="sheet-close" data-close-sheet type="button" aria-label="بستن">✕</button>
+    </div>
+    <div class="sheet-body">
+      <p class="sync-lead">همه‌چیز اختیاری است و هیچ حساب کاربری در سایت ما ساخته نمی‌شود. پیشرفت شنیدن و بیت‌های نشان‌شدهٔ شما فقط در دسترس خودتان می‌ماند.</p>
+
+      <div class="sync-box">
+        <div class="sync-box-title">۱. همگام‌سازی خودکار با گوگل درایو</div>
+        <p class="sync-box-sub">با مجوز محدود <code>drive.appdata</code> فقط یک فایل کوچک در فضای مخفی گوگل درایو شما ذخیره می‌شود (بدون دسترسی به سایر فایل‌های شما).</p>
+        <div id="driveStatusLine" class="sync-status">وضعیت: متصل نشده</div>
+        <div class="sync-actions">
+          <button id="btnDriveConnect" class="pill-cta-btn" type="button">ذخیره و همگام‌سازی با گوگل درایو</button>
+        </div>
+        <details class="sync-config-details">
+          <summary>تنظیم شناسه OAuth گوگل (برای مدیر سایت / استفاده شخصی)</summary>
+          <p class="sync-box-sub">برای فعال‌سازی اتصال مستقیم گوگل درایو روی GitHub Pages، یک Web OAuth Client ID رایگان از Google Cloud Console با آدرس مجاز دامنهٔ سایت بسازید و اینجا ذخیره کنید:</p>
+          <div class="sync-input-row">
+            <input id="inputGoogleClientId" class="search-input ltr-num" type="text" placeholder="123456-xxxx.apps.googleusercontent.com" />
+            <button id="btnSaveClientId" class="btn-outline" type="button">ذخیره</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="sync-box">
+        <div class="sync-box-title">۲. پشتیبان‌گیری فوری (بدون نیاز به ورود)</div>
+        <p class="sync-box-sub">پیشرفت همهٔ قسمت‌ها و بیت‌های نشان‌شده را به‌صورت یک فایل کوچک ذخیره کنید یا روی گوشی جدید بازیابی نمایید.</p>
+        <div class="sync-actions">
+          <button id="btnExportBackup" class="btn-outline" type="button">دانلود فایل پشتیبان (JSON)</button>
+          <label class="btn-outline" style="display:inline-flex; align-items:center; cursor:pointer;">
+            بازیابی از فایل
+            <input id="inputImportBackup" type="file" accept="application/json,.json" hidden />
+          </label>
+        </div>
+      </div>
+    </div>
   </aside>
 
   <!-- Settings Bottom Sheet -->
@@ -229,6 +328,14 @@
 
       <div class="setting-row">
         <div>
+          <span>ذخیره و همگام‌سازی پیشرفت</span>
+          <span class="setting-sub">گوگل درایو یا فایل پشتیبان</span>
+        </div>
+        <button id="btnOpenSyncFromSettings" class="btn-outline" type="button">مدیریت</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
           <span>زیرنویس فارسی (SRT)</span>
           <span class="setting-sub">برای استفاده در پخش‌کننده‌های دیگر</span>
         </div>
@@ -264,6 +371,8 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status"></div>
 
+  <script src="covers.js"></script>
+  <script src="sync.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
