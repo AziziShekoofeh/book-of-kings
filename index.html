@@ -214,39 +214,29 @@
     <div id="chaptersList" class="sheet-body"></div>
   </aside>
 
-  <!-- Sync & Backup Bottom Sheet (Google Drive + Local JSON Backup) -->
+  <!-- Sync & Backup Bottom Sheet (1-Click Google Drive + Local JSON Backup) -->
   <aside id="sheetSync" class="sheet" role="dialog" aria-modal="true" aria-label="ذخیره و همگام‌سازی پیشرفت" aria-hidden="true" inert>
     <div class="sheet-handle"></div>
     <div class="sheet-header">
-      <h3>ذخیرهٔ پیشرفت روی دستگاه‌های دیگر</h3>
+      <h3>ذخیرهٔ پیشرفت</h3>
       <button class="sheet-close" data-close-sheet type="button" aria-label="بستن">✕</button>
     </div>
     <div class="sheet-body">
-      <p class="sync-lead">همه‌چیز اختیاری است و هیچ حساب کاربری در سایت ما ساخته نمی‌شود. پیشرفت شنیدن و بیت‌های نشان‌شدهٔ شما فقط در دسترس خودتان می‌ماند.</p>
-
-      <div class="sync-box">
-        <div class="sync-box-title">۱. همگام‌سازی خودکار با گوگل درایو</div>
-        <p class="sync-box-sub">با مجوز محدود <code>drive.appdata</code> فقط یک فایل کوچک در فضای مخفی گوگل درایو شما ذخیره می‌شود (بدون دسترسی به سایر فایل‌های شما).</p>
-        <div id="driveStatusLine" class="sync-status">وضعیت: متصل نشده</div>
+      <div id="driveSyncSection" class="sync-box is-hidden">
+        <div class="sync-box-title">ذخیره در گوگل درایو شما</div>
+        <p class="sync-box-sub">اختیاری است. جای شنیدن و ابیات نشان‌شده‌تان فقط در گوگل درایو خودتان می‌ماند و بین گوشی و کامپیوتر همگام می‌شود.</p>
+        <div id="driveStatusLine" class="sync-status"></div>
         <div class="sync-actions">
-          <button id="btnDriveConnect" class="pill-cta-btn" type="button">ذخیره و همگام‌سازی با گوگل درایو</button>
+          <button id="btnDriveConnect" class="pill-cta-btn" type="button">ورود با گوگل و ذخیره در درایو</button>
         </div>
-        <details class="sync-config-details">
-          <summary>تنظیم شناسه OAuth گوگل (برای مدیر سایت / استفاده شخصی)</summary>
-          <p class="sync-box-sub">برای فعال‌سازی اتصال مستقیم گوگل درایو روی GitHub Pages، یک Web OAuth Client ID رایگان از Google Cloud Console با آدرس مجاز دامنهٔ سایت بسازید و اینجا ذخیره کنید:</p>
-          <div class="sync-input-row">
-            <input id="inputGoogleClientId" class="search-input ltr-num" type="text" placeholder="123456-xxxx.apps.googleusercontent.com" />
-            <button id="btnSaveClientId" class="btn-outline" type="button">ذخیره</button>
-          </div>
-        </details>
       </div>
 
       <div class="sync-box">
-        <div class="sync-box-title">۲. پشتیبان‌گیری فوری (بدون نیاز به ورود)</div>
-        <p class="sync-box-sub">پیشرفت همهٔ قسمت‌ها و بیت‌های نشان‌شده را به‌صورت یک فایل کوچک ذخیره کنید یا روی گوشی جدید بازیابی نمایید.</p>
+        <div class="sync-box-title">پشتیبان‌گیری روی گوشی (فایل)</div>
+        <p class="sync-box-sub">پیشرفت همهٔ قسمت‌ها و ابیات نشان‌شده را به‌صورت یک فایل کوچک ذخیره کنید یا روی دستگاه جدید بازیابی نمایید.</p>
         <div class="sync-actions">
-          <button id="btnExportBackup" class="btn-outline" type="button">دانلود فایل پشتیبان (JSON)</button>
-          <label class="btn-outline" style="display:inline-flex; align-items:center; cursor:pointer;">
+          <button id="btnExportBackup" class="pill-cta-btn" type="button">دانلود پشتیبان</button>
+          <label class="btn-outline" style="display:inline-flex; align-items:center; cursor:pointer; border-radius:999px; padding:8px 16px;">
             بازیابی از فایل
             <input id="inputImportBackup" type="file" accept="application/json,.json" hidden />
           </label>

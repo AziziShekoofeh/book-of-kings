@@ -112,8 +112,8 @@
   const elSheetSync = document.getElementById('sheetSync');
   const elChaptersList = document.getElementById('chaptersList');
   const elOffsetReadout = document.getElementById('offsetReadout');
+  const elDriveSection = document.getElementById('driveSyncSection');
   const elDriveStatus = document.getElementById('driveStatusLine');
-  const elInputClientId = document.getElementById('inputGoogleClientId');
   const elToast = document.getElementById('toast');
 
   // ---------- Utilities ----------
@@ -612,8 +612,8 @@
       return card;
     }
 
-    // Priority 3: Optional Google Drive Progress Sync Card (Ketabjibi style)
-    if (Sync && !Sync.isBannerDismissed('drive') && !Sync.getDriveMeta().connected) {
+    // Priority 3: Optional 1-Click Google Drive Progress Sync Card (only shown when OAuth Client ID is configured!)
+    if (Sync && Sync.getClientId() && !Sync.isBannerDismissed('drive') && !Sync.getDriveMeta().connected) {
       const card = document.createElement('div');
       card.className = 'smart-card';
       card.innerHTML = `
@@ -629,7 +629,7 @@
         renderHomeView();
       });
       card.querySelector('#btnBannerDrive').addEventListener('click', () => {
-        openSyncSheet();
+        triggerOneClickDriveSync();
       });
       return card;
     }
@@ -765,24 +765,36 @@
     if (!state.catalog) return;
     const frag = document.createDocumentFragment();
 
-    // 1. Sync & Backup Card (Ketabjibi-style)
+    // 1. Sync & Backup Card
+    const hasDrive = Boolean(Sync && Sync.getClientId());
     const driveMeta = Sync ? Sync.getDriveMeta() : {};
     const syncCard = document.createElement('div');
     syncCard.className = 'smart-card';
-    syncCard.innerHTML = `
-      <h2 class="smart-title" style="padding-left:0;">پشتیبان‌گیری و همگام‌سازی</h2>
-      <p class="smart-desc">${
-        driveMeta.connected
-          ? 'همگام‌سازی گوگل درایو فعال است. می‌توانید هر زمان دوباره همگام کنید یا فایل پشتیبان بگیرید.'
-          : 'اختیاری است. جای شنیدن و ابیات نشان‌شده‌تان را در گوگل درایو خودتان یا به‌صورت فایل ذخیره کنید.'
-      }</p>
-      <div class="smart-footer">
-        <button id="btnLibSync" class="pill-cta-btn" type="button">${
-          driveMeta.connected ? 'همگام‌سازی اکنون' : 'ذخیره در گوگل درایو / فایل'
-        }</button>
-      </div>
-    `;
-    syncCard.querySelector('#btnLibSync').addEventListener('click', openSyncSheet);
+    if (hasDrive) {
+      syncCard.innerHTML = `
+        <h2 class="smart-title" style="padding-left:0;">ادامهٔ شنیدن روی دستگاه‌های دیگرتان</h2>
+        <p class="smart-desc">${
+          driveMeta.connected
+            ? 'همگام‌سازی گوگل درایو فعال است. جای شنیدن و ابیات نشان‌شدهٔ شما در گوگل درایو خودتان ذخیره می‌شود.'
+            : 'اختیاری است. جای شنیدن و ابیات نشان‌شده‌تان فقط در گوگل درایو خودتان می‌ماند.'
+        }</p>
+        <div class="smart-footer">
+          <button id="btnLibSync" class="pill-cta-btn" type="button">${
+            driveMeta.connected ? 'همگام‌سازی اکنون' : 'ذخیره در گوگل درایو من'
+          }</button>
+        </div>
+      `;
+      syncCard.querySelector('#btnLibSync').addEventListener('click', triggerOneClickDriveSync);
+    } else {
+      syncCard.innerHTML = `
+        <h2 class="smart-title" style="padding-left:0;">پشتیبان‌گیری از پیشرفت و نشان‌ها</h2>
+        <p class="smart-desc">جای شنیدن و ابیات نشان‌شدهٔ شما روی همین گوشی ذخیره می‌شود. می‌توانید هر زمان فایل پشتیبان بگیرید یا بازیابی کنید.</p>
+        <div class="smart-footer">
+          <button id="btnLibSync" class="pill-cta-btn" type="button">پشتیبان‌گیری / بازیابی</button>
+        </div>
+      `;
+      syncCard.querySelector('#btnLibSync').addEventListener('click', openSyncSheet);
+    }
     frag.appendChild(syncCard);
 
     // 2. In-Progress Episodes
@@ -1270,19 +1282,35 @@
     });
   }
 
+  async function triggerOneClickDriveSync() {
+    if (!Sync || !Sync.getClientId()) {
+      openSyncSheet();
+      return;
+    }
+    try {
+      showToast('در حال اتصال به گوگل درایو...');
+      if (elDriveStatus) elDriveStatus.textContent = 'در حال اتصال به گوگل درایو...';
+      const merged = await Sync.syncWithDrive(buildSyncPayload(), true);
+      applySyncedPayload(merged);
+      refreshSyncSheetUI();
+      showToast('پیشرفت با گوگل درایو همگام‌سازی شد ✓');
+    } catch (err) {
+      showToast(err && err.message ? err.message : 'همگام‌سازی انجام نشد');
+      refreshSyncSheetUI();
+    }
+  }
+
   function refreshSyncSheetUI() {
     if (!Sync) return;
-    const meta = Sync.getDriveMeta();
     const cid = Sync.getClientId();
-    if (elInputClientId) elInputClientId.value = cid;
-    if (elDriveStatus) {
+    if (elDriveSection) elDriveSection.classList.toggle('is-hidden', !cid);
+    const meta = Sync.getDriveMeta();
+    if (elDriveStatus && cid) {
       if (meta.connected && meta.lastSync) {
         const dt = new Date(meta.lastSync);
-        elDriveStatus.textContent = `وضعیت: متصل ✓ (آخرین ذخیره ${dt.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })})`;
-      } else if (cid) {
-        elDriveStatus.textContent = 'وضعیت: آمادهٔ اتصال به گوگل درایو';
+        elDriveStatus.textContent = `متصل ✓ (آخرین ذخیره ${dt.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })})`;
       } else {
-        elDriveStatus.textContent = 'وضعیت: برای اتصال گوگل درایو ابتدا شناسه OAuth را وارد کنید (یا از فایل پشتیبان زیر استفاده کنید)';
+        elDriveStatus.textContent = '';
       }
     }
   }
@@ -1616,29 +1644,7 @@
   document.querySelectorAll('[data-close-sheet]').forEach((b) => b.addEventListener('click', closeSheets));
 
   // Google Drive Sync & JSON Backup Actions
-  document.getElementById('btnSaveClientId').addEventListener('click', () => {
-    if (!Sync) return;
-    Sync.setCustomClientId(elInputClientId.value);
-    refreshSyncSheetUI();
-    showToast('شناسه گوگل ذخیره شد');
-  });
-  document.getElementById('btnDriveConnect').addEventListener('click', async () => {
-    if (!Sync) return;
-    try {
-      elDriveStatus.textContent = 'در حال اتصال به گوگل درایو...';
-      const merged = await Sync.syncWithDrive(buildSyncPayload(), true);
-      applySyncedPayload(merged);
-      refreshSyncSheetUI();
-      showToast('پیشرفت با گوگل درایو همگام‌سازی شد ✓');
-    } catch (err) {
-      if (err && err.message === 'NO_CLIENT_ID') {
-        showToast('ابتدا شناسه OAuth گوگل را وارد کنید یا فایل پشتیبان بگیرید');
-      } else {
-        showToast(err && err.message ? err.message : 'همگام‌سازی انجام نشد');
-      }
-      refreshSyncSheetUI();
-    }
-  });
+  document.getElementById('btnDriveConnect').addEventListener('click', triggerOneClickDriveSync);
   document.getElementById('btnExportBackup').addEventListener('click', () => {
     if (!Sync) return;
     saveProgress(true);
