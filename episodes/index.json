@@ -226,6 +226,61 @@
       "commentary": 210,
       "file": "episodes/ep020.json",
       "srt": "subtitles/ep020.srt"
+    },
+    {
+      "id": "ep021",
+      "number": 21,
+      "title": "بیست‌و‌یکم: داستان رستم و هفت گردان در شکارگاه افراسیاب",
+      "subtitle": "کاخ البرز، پرواز کاووس به آسمان و شکار هفت یل در توران",
+      "duration": 3102.01,
+      "verses": 246,
+      "commentary": 200,
+      "file": "episodes/ep021.json",
+      "srt": "subtitles/ep021.srt"
+    },
+    {
+      "id": "ep022",
+      "number": 22,
+      "title": "بیست‌ودوم: شروع داستان رستم و سهراب",
+      "subtitle": "سفر رستم به سمنگان، تهمینه، زادن سهراب و نبرد گردآفرید",
+      "duration": 2326.4,
+      "verses": 226,
+      "commentary": 141,
+      "file": "episodes/ep022.json",
+      "srt": "subtitles/ep022.srt"
+    },
+    {
+      "id": "ep023",
+      "number": 23,
+      "title": "بیست‌و‌سوم: فرستادن رستم به جنگ سهراب",
+      "subtitle": "نامهٔ گژدهم و کاووس، خشم رستم، آشتی و کشتن ژنده‌رزم",
+      "duration": 2083.45,
+      "verses": 190,
+      "commentary": 111,
+      "file": "episodes/ep023.json",
+      "srt": "subtitles/ep023.srt"
+    },
+    {
+      "id": "ep024",
+      "number": 24,
+      "title": "بیست‌و‌چهارم: داستان نبرد اول رستم و سهراب",
+      "subtitle": "پرسش درفش‌ها از هجیر، انکار نام و نبرد روز نخست رستم و سهراب",
+      "duration": 2799.98,
+      "verses": 223,
+      "commentary": 183,
+      "file": "episodes/ep024.json",
+      "srt": "subtitles/ep024.srt"
+    },
+    {
+      "id": "ep025",
+      "number": 25,
+      "title": "بیست‌وپنجم: پایان داستان رستم و سهراب",
+      "subtitle": "کشتی سرنوشت‌ساز، شناختن مهره، نوشدارو و سوگ رستم بر سهراب",
+      "duration": 2310.77,
+      "verses": 191,
+      "commentary": 121,
+      "file": "episodes/ep025.json",
+      "srt": "subtitles/ep025.srt"
     }
   ]
 }

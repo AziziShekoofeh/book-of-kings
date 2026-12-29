@@ -31,7 +31,7 @@ RSS_URL = "https://feeds.acast.com/public/shows/reading-ferdowsi"
 SR = 16000
 
 # (episode_number, rss_1based_index, ganjoor_slugs)
-# Note: RSS #10 is a special Saadi episode, so Shahnameh Ep 10 = RSS #11, ..., Ep 20 = RSS #21
+# All 179 main numbered Shahnameh episodes (skipping the 17 special/announcement RSS items)
 BATCH_PLAN = [
     (2, 2, ["hushang", "tahmoores", "jamshid"]),
     (3, 3, ["zahak"]),
@@ -52,6 +52,166 @@ BATCH_PLAN = [
     (18, 19, ["kkavoos"]),
     (19, 20, ["kkavoos"]),
     (20, 21, ["hamavaran"]),
+    # Ep 21–179 (original unabridged 2018–2021 recordings)
+    (21, 23, ["hamavaran"]),
+    (22, 24, ["hamavaran", "sohrab"]),
+    (23, 25, ["sohrab"]),
+    (24, 26, ["sohrab"]),
+    (25, 27, ["sohrab"]),
+    (26, 28, ["siavosh"]),
+    (27, 29, ["siavosh"]),
+    (28, 30, ["siavosh"]),
+    (29, 31, ["siavosh"]),
+    (30, 32, ["siavosh"]),
+    (31, 33, ["siavosh"]),
+    (32, 34, ["siavosh"]),
+    (33, 35, ["siavosh"]),
+    (34, 36, ["siavosh"]),
+    (35, 38, ["siavosh"]),
+    (36, 39, ["siavosh"]),
+    (37, 40, ["siavosh", "kkhosro"]),
+    (38, 41, ["siavosh", "kkhosro"]),
+    (39, 42, ["kkhosro"]),
+    (40, 43, ["kkhosro"]),
+    (41, 45, ["kkhosro", "forood"]),
+    (42, 46, ["forood"]),
+    (43, 47, ["forood"]),
+    (44, 48, ["forood"]),
+    (45, 49, ["forood", "kamoos"]),
+    (46, 50, ["kamoos"]),
+    (47, 51, ["kamoos"]),
+    (48, 52, ["kamoos"]),
+    (49, 53, ["kamoos"]),
+    (50, 54, ["kamoos"]),
+    (51, 55, ["kamoos", "khaghan"]),
+    (52, 56, ["kamoos", "khaghan"]),
+    (53, 57, ["khaghan"]),
+    (54, 58, ["khaghan"]),
+    (55, 59, ["khaghan"]),
+    (56, 60, ["akvan"]),
+    (57, 61, ["bizhan"]),
+    (58, 62, ["bizhan"]),
+    (59, 63, ["bizhan"]),
+    (60, 64, ["bizhan"]),
+    (61, 67, ["bizhan"]),
+    (62, 69, ["12rokh"]),
+    (63, 70, ["12rokh"]),
+    (64, 71, ["12rokh"]),
+    (65, 72, ["12rokh"]),
+    (66, 73, ["12rokh"]),
+    (67, 74, ["12rokh"]),
+    (68, 75, ["12rokh"]),
+    (69, 76, ["12rokh"]),
+    (70, 77, ["mahmood"]),
+    (71, 78, ["mahmood"]),
+    (72, 79, ["mahmood"]),
+    (73, 80, ["mahmood"]),
+    (74, 81, ["mahmood"]),
+    (75, 82, ["mahmood"]),
+    (76, 83, ["mahmood"]),
+    (77, 84, ["mahmood"]),
+    (78, 85, ["mahmood"]),
+    (79, 86, ["mahmood"]),
+    (80, 87, ["mahmood"]),
+    (81, 89, ["lohrasp"]),
+    (82, 90, ["lohrasp"]),
+    (83, 91, ["lohrasp"]),
+    (84, 92, ["lohrasp", "goshtasp"]),
+    (85, 93, ["goshtasp"]),
+    (86, 94, ["goshtasp"]),
+    (87, 95, ["goshtasp"]),
+    (88, 96, ["goshtasp"]),
+    (89, 97, ["goshtasp"]),
+    (90, 98, ["goshtasp"]),
+    (91, 99, ["goshtasp", "7esfandyar"]),
+    (92, 100, ["7esfandyar"]),
+    (93, 101, ["7esfandyar"]),
+    (94, 102, ["7esfandyar"]),
+    (95, 103, ["esfandyar"]),
+    (96, 104, ["esfandyar"]),
+    (97, 105, ["esfandyar"]),
+    (98, 106, ["esfandyar"]),
+    (99, 107, ["esfandyar"]),
+    (100, 108, ["esfandyar"]),
+    (101, 109, ["esfandyar"]),
+    (102, 110, ["esfandyar"]),
+    (103, 113, ["shqad"]),
+    (104, 114, ["bahman"]),
+    (105, 115, ["homa", "darab"]),
+    (106, 116, ["darab"]),
+    (107, 117, ["dara"]),
+    (108, 118, ["dara", "eskandar"]),
+    (109, 119, ["eskandar"]),
+    (110, 120, ["eskandar"]),
+    (111, 121, ["eskandar"]),
+    (112, 122, ["eskandar"]),
+    (113, 123, ["eskandar"]),
+    (114, 124, ["eskandar"]),
+    (115, 125, ["eskandar"]),
+    (116, 126, ["ashkanian"]),
+    (117, 127, ["ashkanian", "ardeshir"]),
+    (118, 128, ["ardeshir"]),
+    (119, 129, ["ardeshir"]),
+    (120, 130, ["ardeshir"]),
+    (121, 132, ["shapoor"]),
+    (122, 133, ["oormazd", "bahram", "bahram19", "bahramian", "nrsi", "oorner"]),
+    (123, 134, ["zolaktaf"]),
+    (124, 135, ["zolaktaf"]),
+    (125, 136, ["zolaktaf", "nekookar", "shapoor3", "bahpoor", "bezehgar"]),
+    (126, 137, ["bezehgar", "bahgoor"]),
+    (127, 138, ["bezehgar", "bahgoor"]),
+    (128, 139, ["bahgoor"]),
+    (129, 140, ["bahgoor"]),
+    (130, 141, ["bahgoor"]),
+    (131, 142, ["bahgoor"]),
+    (132, 143, ["bahgoor"]),
+    (133, 144, ["bahgoor"]),
+    (134, 145, ["bahgoor"]),
+    (135, 146, ["bahgoor"]),
+    (136, 147, ["bahgoor"]),
+    (137, 148, ["bahgoor"]),
+    (138, 149, ["yazdgerd", "qobad"]),
+    (139, 150, ["qobad"]),
+    (140, 151, ["qobad", "anooshirvan"]),
+    (141, 152, ["anooshirvan"]),
+    (142, 153, ["anooshirvan"]),
+    (143, 154, ["anooshirvan"]),
+    (144, 155, ["anooshirvan"]),
+    (145, 156, ["anooshirvan"]),
+    (146, 157, ["anooshirvan"]),
+    (147, 158, ["anooshirvan"]),
+    (148, 159, ["anooshirvan"]),
+    (149, 160, ["anooshirvan"]),
+    (150, 161, ["anooshirvan"]),
+    (151, 162, ["anooshirvan"]),
+    (152, 163, ["anooshirvan"]),
+    (153, 164, ["anooshirvan", "hormozd"]),
+    (154, 166, ["hormozd"]),
+    (155, 167, ["hormozd"]),
+    (156, 168, ["hormozd"]),
+    (157, 169, ["hormozd"]),
+    (158, 170, ["hormozd"]),
+    (159, 171, ["hormozd"]),
+    (160, 172, ["hormozd"]),
+    (161, 176, ["hormozd", "parviz"]),
+    (162, 177, ["parviz"]),
+    (163, 178, ["parviz"]),
+    (164, 179, ["parviz"]),
+    (165, 180, ["parviz"]),
+    (166, 181, ["parviz"]),
+    (167, 182, ["parviz"]),
+    (168, 183, ["parviz"]),
+    (169, 184, ["parviz"]),
+    (170, 185, ["parviz"]),
+    (171, 186, ["parviz"]),
+    (172, 187, ["parviz"]),
+    (173, 188, ["parviz"]),
+    (174, 189, ["parviz"]),
+    (175, 190, ["parviz"]),
+    (176, 191, ["shirooye", "ardeshiroo", "farayeen", "pooran", "azarmdokht", "farrokh"]),
+    (177, 192, ["yazdgerd3"]),
+    (178, 193, ["yazdgerd3"]),
+    (179, 194, ["yazdgerd3"]),
 ]
 
 DIAC = re.compile(r"[\u064B-\u065F\u0670\u0640\u200c\u200d]")
@@ -374,8 +534,10 @@ def detect_preroll_end(segs: list[dict], itunes_dur: float, total_dur: float) ->
         txt = s["text"]
         if any(bad in txt for bad in ("ماجرای ایران", "سازنده پادکست", "سایت ماجرا")):
             continue
-        if ("فردوسی" in txt and any(k in txt for k in ("قسمت", "داستان", "ضبط", "خوانی", "خانی"))) or (
-            "قسمت" in txt and any(k in txt for k in ("داستان", "پادشاه", "شاهنامه"))
+        if (
+            ("فردوسی" in txt and any(k in txt for k in ("قسمت", "داستان", "ضبط", "خوانی", "خانی")))
+            or ("قسمت" in txt and any(k in txt for k in ("داستان", "پادشاه", "شاهنامه")))
+            or ("امیر خادم" in txt and any(k in txt for k in ("سلام", "قسمت", "فردوسی", "شاهنامه")))
         ):
             return i
 
@@ -803,8 +965,10 @@ def main():
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--ep", type=int, nargs="*", help="Specific episode numbers to process")
+    ap.add_argument("--range", type=int, nargs=2, metavar=("START", "END"), help="Inclusive episode range")
     ap.add_argument("--next", action="store_true", help="Process only the next missing episode")
     ap.add_argument("--force", action="store_true", help="Overwrite existing episode JSON")
+    ap.add_argument("--continue-on-error", action="store_true", help="Log errors and continue remaining episodes")
     args = ap.parse_args()
 
     CACHE.mkdir(parents=True, exist_ok=True)
@@ -813,19 +977,33 @@ def main():
     if args.ep:
         wanted = set(args.ep)
         plan = [p for p in BATCH_PLAN if p[0] in wanted]
+    elif args.range:
+        lo, hi = args.range
+        plan = [p for p in BATCH_PLAN if lo <= p[0] <= hi]
 
     done_any = False
+    failures = []
     for ep_num, rss_idx, slugs in plan:
         ep_file = REPO / "episodes" / f"ep{ep_num:03d}.json"
         if ep_file.exists() and not args.force:
             print(f"Skipping ep{ep_num:03d} (already exists)", flush=True)
             continue
         meta = rss_all[rss_idx - 1]
-        process_one(ep_num, meta, slugs)
-        done_any = True
+        try:
+            process_one(ep_num, meta, slugs)
+            done_any = True
+        except Exception as exc:
+            print(f"  [ERROR] ep{ep_num:03d} failed: {exc}", flush=True)
+            failures.append((ep_num, str(exc)))
+            with open(CACHE / "batch_errors.log", "a", encoding="utf-8") as ef:
+                ef.write(f"ep{ep_num:03d}: {exc}\n")
+            if not args.continue_on_error:
+                raise
         if args.next:
             return
-    if not args.next:
+    if failures:
+        print(f"\nCOMPLETED WITH {len(failures)} FAILURE(S): {[f[0] for f in failures]}", flush=True)
+    elif not args.next:
         print("\nALL REQUESTED EPISODES COMPLETE!", flush=True)
     elif not done_any:
         print("\nNO REMAINING EPISODES TO PROCESS!", flush=True)

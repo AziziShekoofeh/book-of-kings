@@ -34,8 +34,14 @@
     {
       id: 'haft-khan',
       title: 'کیکاووس و هفت‌خان',
-      subtitle: 'نبرد مازندران، هفت خان رستم، دیو سپید و هاماوران',
-      episodes: ['ep017', 'ep018', 'ep019', 'ep020'],
+      subtitle: 'نبرد مازندران، هفت‌خان رستم، هاماوران، پرواز کاووس و هفت یل',
+      episodes: ['ep017', 'ep018', 'ep019', 'ep020', 'ep021'],
+    },
+    {
+      id: 'rostam-sohrab',
+      title: 'رستم و سهراب',
+      subtitle: 'سمنگان و تهمینه، گردآفرید، نبرد پدر و پسر و سوگ سهراب',
+      episodes: ['ep022', 'ep023', 'ep024', 'ep025'],
     },
   ];
 
@@ -61,6 +67,11 @@
     ep018: { motif: 'seven', short: 'هفت خان رستم' },
     ep019: { motif: 'div', short: 'پایان نبرد مازندران' },
     ep020: { motif: 'hamavaran', short: 'نبرد هاماوران' },
+    ep021: { motif: 'eagles', short: 'پرواز کاووس و هفت گردان' },
+    ep022: { motif: 'samangan', short: 'شروع رستم و سهراب' },
+    ep023: { motif: 'banner', short: 'فرستادن رستم به جنگ سهراب' },
+    ep024: { motif: 'duel', short: 'نبرد اول رستم و سهراب' },
+    ep025: { motif: 'elegy', short: 'پایان رستم و سهراب' },
   };
 
   function svgWrap(bgTop, bgBot, body, uid) {
@@ -178,6 +189,37 @@
           `<path d="M28 140 C28 54, 132 54, 132 140 Z" fill="#090c0f"/>` +
           `<circle cx="66" cy="84" r="7.5" fill="#ebd28c"/>` +
           `<circle cx="94" cy="84" r="7.5" fill="#ebd28c"/>`, uid);
+      case 'eagles':
+        return svgWrap('#22303c', '#101820',
+          `<circle cx="80" cy="40" r="24" fill="#ecd7a8" fill-opacity="0.16"/>` +
+          `<path d="M24 56 Q52 34 80 54 Q108 34 136 56 Q106 48 80 68 Q54 48 24 56 Z" fill="#ebd5a6" fill-opacity="0.86"/>` +
+          `<rect x="64" y="70" width="32" height="18" rx="4" fill="#d3a862" fill-opacity="0.82"/>` +
+          `<path d="M0 116 Q80 100 160 116 L160 140 L0 140Z" fill="#0d131a"/>`, uid);
+      case 'samangan':
+        return svgWrap('#272231', '#120f18',
+          `<circle cx="110" cy="40" r="14" fill="#f0d9a8" fill-opacity="0.85"/>` +
+          `<circle cx="116" cy="36" r="12" fill="#231e2c"/>` +
+          `<path d="M46 128 L46 66 Q46 38 80 30 Q114 38 114 66 L114 128 Z" fill="#e2c29b" fill-opacity="0.18"/>` +
+          `<circle cx="80" cy="84" r="15" fill="none" stroke="#eac684" stroke-width="2.4"/>` +
+          `<circle cx="80" cy="84" r="6" fill="#eac684" fill-opacity="0.85"/>`, uid);
+      case 'banner':
+        return svgWrap('#2f241c', '#15100d',
+          `<path d="M0 112 Q80 96 160 112 L160 140 L0 140Z" fill="#100d0a"/>` +
+          `<line x1="62" y1="22" x2="62" y2="118" stroke="#e8c37c" stroke-width="3"/>` +
+          `<path d="M62 28 L120 42 L106 56 L120 70 L62 74 Z" fill="#c97d48" fill-opacity="0.88"/>` +
+          `<circle cx="62" cy="20" r="4.5" fill="#f2d699"/>`, uid);
+      case 'duel':
+        return svgWrap('#331e1c', '#150d0c',
+          `<circle cx="80" cy="68" r="38" fill="#e09a68" fill-opacity="0.15"/>` +
+          `<path d="M36 106 L80 34 L124 106" fill="none" stroke="#ebb978" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
+          `<line x1="48" y1="84" x2="112" y2="54" stroke="#d47b54" stroke-width="3" stroke-linecap="round"/>` +
+          `<circle cx="80" cy="69" r="9" fill="#f3d6a2"/>`, uid);
+      case 'elegy':
+        return svgWrap('#212228', '#0e0f13',
+          `<circle cx="80" cy="60" r="32" fill="#d9c6a0" fill-opacity="0.12"/>` +
+          `<circle cx="80" cy="60" r="14" fill="none" stroke="#e5c88c" stroke-width="2.4"/>` +
+          `<path d="M68 60 L92 60" stroke="#181920" stroke-width="3"/>` +
+          `<path d="M0 108 Q80 92 160 108 L160 140 L0 140Z" fill="#0b0c0f"/>`, uid);
       case 'hamavaran':
       default:
         return svgWrap('#1f2c38', '#0f161d',
