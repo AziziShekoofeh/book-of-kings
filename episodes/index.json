@@ -281,6 +281,127 @@
       "commentary": 121,
       "file": "episodes/ep025.json",
       "srt": "subtitles/ep025.srt"
+    },
+    {
+      "id": "ep026",
+      "number": 26,
+      "title": "بیست‌وششم: شروع داستان سیاوش",
+      "subtitle": "زادن سیاوش، پرورش نزد رستم، بازگشت به دربار و دلباختگی سودابه",
+      "duration": 2580.55,
+      "verses": 249,
+      "commentary": 136,
+      "file": "episodes/ep026.json",
+      "srt": "subtitles/ep026.srt"
+    },
+    {
+      "id": "ep027",
+      "number": 27,
+      "title": "بیست‌وهفتم: داستان گذار سیاوش از آتش",
+      "subtitle": "تهمت سودابه، آزمون کوه آتش و گذر بی‌گزند سیاوش از میان شعله‌ها",
+      "duration": 2385.28,
+      "verses": 233,
+      "commentary": 117,
+      "file": "episodes/ep027.json",
+      "srt": "subtitles/ep027.srt"
+    },
+    {
+      "id": "ep028",
+      "number": 28,
+      "title": "بیست‌وهشتم: داستان نبرد سیاوش با لشکر توران",
+      "subtitle": "لشکرکشی سیاوش به بلخ، خواب هراسناک افراسیاب و پیام آشتی گرسیوز",
+      "duration": 2504.09,
+      "verses": 246,
+      "commentary": 149,
+      "file": "episodes/ep028.json",
+      "srt": "subtitles/ep028.srt"
+    },
+    {
+      "id": "ep029",
+      "number": 29,
+      "title": "بیست‌ونهم: داستان پاسخ کیکاووس به سیاوش",
+      "subtitle": "پیمان آشتی سیاوش، خشم کیکاووس و سرباز زدن سیاوش از پیمان‌شکنی",
+      "duration": 2042.84,
+      "verses": 190,
+      "commentary": 119,
+      "file": "episodes/ep029.json",
+      "srt": "subtitles/ep029.srt"
+    },
+    {
+      "id": "ep030",
+      "number": 30,
+      "title": "سی‌ام: داستان پناهندگی سیاوش به توران",
+      "subtitle": "دعوت افراسیاب، گذر سیاوش از جیحون و پذیرایی پیران در توران",
+      "duration": 2419.74,
+      "verses": 252,
+      "commentary": 123,
+      "file": "episodes/ep030.json",
+      "srt": "subtitles/ep030.srt"
+    },
+    {
+      "id": "ep031",
+      "number": 31,
+      "title": "سی‌ویکم: داستان ازدواج سیاوش",
+      "subtitle": "پیوند سیاوش با جریره و فرنگیس و بنیاد نهادن شهر سیاوش‌گرد",
+      "duration": 2568.29,
+      "verses": 272,
+      "commentary": 140,
+      "file": "episodes/ep031.json",
+      "srt": "subtitles/ep031.srt"
+    },
+    {
+      "id": "ep032",
+      "number": 32,
+      "title": "سی‌ودوم: داستان نیرنگ کرسیوز علیه سیاوش",
+      "subtitle": "رشک گرسیوز از جایگاه سیاوش، بدگویی نزد افراسیاب و نیرنگ دروغین",
+      "duration": 2849.27,
+      "verses": 323,
+      "commentary": 123,
+      "file": "episodes/ep032.json",
+      "srt": "subtitles/ep032.srt"
+    },
+    {
+      "id": "ep033",
+      "number": 33,
+      "title": "سی‌وسوم: داستان کشتن سیاوش",
+      "subtitle": "لشکرکشی افراسیاب، دستگیری و کشته شدن بی‌گناه سیاوش به دست گروی زره",
+      "duration": 2344.54,
+      "verses": 165,
+      "commentary": 163,
+      "file": "episodes/ep033.json",
+      "srt": "subtitles/ep033.srt"
+    },
+    {
+      "id": "ep034",
+      "number": 34,
+      "title": "سی‌وچهارم: داستان تولد کیخسرو",
+      "subtitle": "رهانیدن فرنگیس به دست پیران، زادن کیخسرو و پرورش او نزد شبانان",
+      "duration": 2512.34,
+      "verses": 203,
+      "commentary": 162,
+      "file": "episodes/ep034.json",
+      "srt": "subtitles/ep034.srt"
+    },
+    {
+      "id": "ep035",
+      "number": 35,
+      "title": "سی‌وپنجم: شروع داستان کین سیاوش",
+      "subtitle": "خبر قتل سیاوش، سوگ ایران، کشتن سودابه و آغاز نبرد کین‌خواهی رستم",
+      "duration": 2462.15,
+      "verses": 222,
+      "commentary": 140,
+      "file": "episodes/ep035.json",
+      "srt": "subtitles/ep035.srt"
+    },
+    {
+      "id": "ep036",
+      "number": 36,
+      "title": "سی‌وششم: پایان داستان کین سیاوش",
+      "subtitle": "تاخت رستم در توران، پادشاهی هفت‌ساله، خشکسالی و خواب گودرز دربارهٔ کیخسرو",
+      "duration": 2485.7,
+      "verses": 220,
+      "commentary": 147,
+      "file": "episodes/ep036.json",
+      "srt": "subtitles/ep036.srt"
     }
   ]
 }

@@ -623,8 +623,9 @@ def align_episode(
             continue
         hits.sort()
         med = hits[len(hits) // 2]
-        core = [k for k in hits if abs(k - med) <= 50] or hits
-        lo, hi = max(ep_start_idx, min(core) - 3), min(len(segs) - 1, max(core) + 3)
+        half_span = max(60, min(len(segs), int(len(sec_cs) * 1.15)))
+        core = [k for k in hits if abs(k - med) <= half_span] or hits
+        lo, hi = max(ep_start_idx, min(core) - 5), min(len(segs) - 1, max(core) + 5)
 
         valid = []
         for idx_c, c in enumerate(sec_cs):
@@ -665,9 +666,10 @@ def align_episode(
             cur = parent[cur]
         chosen.reverse()
 
-        # Section presence gate: require at least 3 couplets or >= 35% of section
-        min_req = min(len(sec_cs), max(2, int(len(sec_cs) * 0.25)))
-        if len(chosen) < min_req and len(chosen) < 4:
+        # Section presence gate: require >= 25% of section, or >= 12 high-confidence couplets for long partial sections
+        min_req = min(len(sec_cs), max(3, int(len(sec_cs) * 0.25)))
+        mean_sc = sum(v[3] for v in chosen) / max(1, len(chosen))
+        if len(chosen) < min_req and not (len(chosen) >= 12 and mean_sc >= 0.65):
             continue
 
         sec_matches = {}

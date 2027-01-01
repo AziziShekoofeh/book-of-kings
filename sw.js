@@ -1,11 +1,11 @@
-const CACHE_NAME = 'ferdowsi-captions-v14';
+const CACHE_NAME = 'ferdowsi-captions-v15';
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=14',
-  './covers.js?v=14',
-  './sync.js?v=14',
-  './app.js?v=14',
+  './styles.css?v=15',
+  './covers.js?v=15',
+  './sync.js?v=15',
+  './app.js?v=15',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',

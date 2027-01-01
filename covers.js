@@ -43,6 +43,18 @@
       subtitle: 'سمنگان و تهمینه، گردآفرید، نبرد پدر و پسر و سوگ سهراب',
       episodes: ['ep022', 'ep023', 'ep024', 'ep025'],
     },
+    {
+      id: 'siavosh-fire',
+      title: 'سیاوش و گذر از آتش',
+      subtitle: 'زادن سیاوش، تهمت سودابه، گذار از آتش و نبرد با توران',
+      episodes: ['ep026', 'ep027', 'ep028', 'ep029'],
+    },
+    {
+      id: 'siavosh-turan',
+      title: 'توران و کینِ سیاوش',
+      subtitle: 'پناهندگی به توران، فرنگیس، نیرنگ گرسیوز، قتل سیاوش، زادن کیخسرو و کین‌خواهی',
+      episodes: ['ep030', 'ep031', 'ep032', 'ep033', 'ep034', 'ep035', 'ep036'],
+    },
   ];
 
   // Episode -> cover motif + concise card label
@@ -72,6 +84,17 @@
     ep023: { motif: 'banner', short: 'فرستادن رستم به جنگ سهراب' },
     ep024: { motif: 'duel', short: 'نبرد اول رستم و سهراب' },
     ep025: { motif: 'elegy', short: 'پایان رستم و سهراب' },
+    ep026: { motif: 'siavosh_birth', short: 'شروع داستان سیاوش' },
+    ep027: { motif: 'fire_ordeal', short: 'گذار سیاوش از آتش' },
+    ep028: { motif: 'turan_battle', short: 'نبرد سیاوش با توران' },
+    ep029: { motif: 'letter_rift', short: 'پاسخ کیکاووس به سیاوش' },
+    ep030: { motif: 'exile_oxus', short: 'پناهندگی سیاوش به توران' },
+    ep031: { motif: 'farangis', short: 'ازدواج سیاوش و فرنگیس' },
+    ep032: { motif: 'garsivaz', short: 'نیرنگ گرسیوز علیه سیاوش' },
+    ep033: { motif: 'siavosh_blood', short: 'کشتن سیاوش' },
+    ep034: { motif: 'khosrow_star', short: 'تولد کیخسرو' },
+    ep035: { motif: 'revenge_march', short: 'شروع کین سیاوش' },
+    ep036: { motif: 'vengeance_dawn', short: 'پایان کین سیاوش' },
   };
 
   function svgWrap(bgTop, bgBot, body, uid) {
@@ -220,6 +243,69 @@
           `<circle cx="80" cy="60" r="14" fill="none" stroke="#e5c88c" stroke-width="2.4"/>` +
           `<path d="M68 60 L92 60" stroke="#181920" stroke-width="3"/>` +
           `<path d="M0 108 Q80 92 160 108 L160 140 L0 140Z" fill="#0b0c0f"/>`, uid);
+      case 'siavosh_birth':
+        return svgWrap('#232e2c', '#101615',
+          `<circle cx="80" cy="56" r="32" fill="#e6cfa0" fill-opacity="0.14"/>` +
+          `<circle cx="80" cy="56" r="16" fill="#edd6a4" fill-opacity="0.88"/>` +
+          `<path d="M24 114 Q80 86 136 114 L160 118 L160 140 L0 140 L0 118 Z" fill="#0d1312"/>`, uid);
+      case 'fire_ordeal':
+        return svgWrap('#3a2016', '#180d09',
+          `<path d="M0 140 L48 56 L80 96 L112 52 L160 140 Z" fill="#d97a3a" fill-opacity="0.34"/>` +
+          `<path d="M20 140 L60 72 L80 104 L100 68 L140 140 Z" fill="#f0b65c" fill-opacity="0.78"/>` +
+          `<circle cx="80" cy="56" r="11" fill="#f7e6bd"/>` +
+          `<rect x="0" y="118" width="160" height="22" fill="#140b08"/>`, uid);
+      case 'turan_battle':
+        return svgWrap('#2c241d', '#14100d',
+          `<path d="M0 106 Q80 90 160 106 L160 140 L0 140 Z" fill="#100d0a"/>` +
+          `<line x1="44" y1="30" x2="64" y2="104" stroke="#e5ba6e" stroke-width="2.6"/>` +
+          `<line x1="80" y1="22" x2="80" y2="102" stroke="#f0cd88" stroke-width="3"/>` +
+          `<line x1="116" y1="30" x2="96" y2="104" stroke="#c88652" stroke-width="2.6"/>` +
+          `<circle cx="80" cy="22" r="5" fill="#f2d699"/>`, uid);
+      case 'letter_rift':
+        return svgWrap('#2b2528', '#141013',
+          `<rect x="44" y="28" width="72" height="82" rx="6" fill="#e5cfa6" fill-opacity="0.16" stroke="#e5cfa6" stroke-width="2" stroke-opacity="0.6"/>` +
+          `<line x1="58" y1="50" x2="102" y2="50" stroke="#ebd5a7" stroke-width="2.2"/>` +
+          `<line x1="58" y1="64" x2="96" y2="64" stroke="#ebd5a7" stroke-width="2.2" stroke-opacity="0.7"/>` +
+          `<path d="M72 24 L84 62 L76 68 L88 114" stroke="#181215" stroke-width="4" fill="none"/>`, uid);
+      case 'exile_oxus':
+        return svgWrap('#1d2a34', '#0e151b',
+          `<circle cx="118" cy="38" r="15" fill="#e8cfa0" fill-opacity="0.82"/>` +
+          `<path d="M0 84 Q40 72 80 84 T160 84 L160 140 L0 140 Z" fill="#152029"/>` +
+          `<path d="M0 104 Q40 94 80 104 T160 104 L160 140 L0 140 Z" fill="#0d151b"/>` +
+          `<path d="M0 122 Q40 114 80 122 T160 122 L160 140 L0 140 Z" fill="#080d11"/>`, uid);
+      case 'farangis':
+        return svgWrap('#272b25', '#121511',
+          `<circle cx="80" cy="64" r="34" fill="#e6cfa0" fill-opacity="0.15"/>` +
+          `<circle cx="67" cy="64" r="18" fill="none" stroke="#e8c27a" stroke-width="2.6"/>` +
+          `<circle cx="93" cy="64" r="18" fill="none" stroke="#d5a468" stroke-width="2.6"/>` +
+          `<path d="M0 116 Q80 102 160 116 L160 140 L0 140 Z" fill="#0f120e"/>`, uid);
+      case 'garsivaz':
+        return svgWrap('#2a2024', '#130e10',
+          `<path d="M48 112 C48 64, 112 64, 112 36" fill="none" stroke="#d88f64" stroke-width="3.2" stroke-linecap="round"/>` +
+          `<path d="M112 112 C112 64, 48 64, 48 36" fill="none" stroke="#e7bd78" stroke-width="2" stroke-opacity="0.55" stroke-linecap="round"/>` +
+          `<circle cx="80" cy="70" r="7" fill="#d97b59"/>`, uid);
+      case 'siavosh_blood':
+        return svgWrap('#2d1a1c', '#120a0b',
+          `<circle cx="80" cy="54" r="24" fill="#c95d4c" fill-opacity="0.72"/>` +
+          `<path d="M80 78 C80 96, 80 108, 80 120" stroke="#e2a882" stroke-width="2.4" stroke-linecap="round"/>` +
+          `<path d="M80 112 C70 100, 62 96, 56 96 M80 106 C90 94, 98 90, 104 90" stroke="#c8d2a6" stroke-width="2.2" fill="none" stroke-linecap="round"/>` +
+          `<path d="M0 118 Q80 106 160 118 L160 140 L0 140 Z" fill="#0e0809"/>`, uid);
+      case 'khosrow_star':
+        return svgWrap('#1c2735', '#0d131a',
+          `<circle cx="80" cy="56" r="34" fill="#efd79d" fill-opacity="0.14"/>` +
+          `<polygon points="80,22 87,46 112,54 87,62 80,86 73,62 48,54 73,46" fill="#f0d592" fill-opacity="0.9"/>` +
+          `<path d="M0 114 Q80 96 160 114 L160 140 L0 140 Z" fill="#0a0f15"/>`, uid);
+      case 'revenge_march':
+        return svgWrap('#32211b', '#150e0b',
+          `<circle cx="80" cy="86" r="34" fill="#e28e54" fill-opacity="0.45"/>` +
+          `<path d="M0 98 L40 82 L80 96 L120 78 L160 98 L160 140 L0 140 Z" fill="#130d0b"/>` +
+          `<line x1="80" y1="24" x2="80" y2="92" stroke="#f0cd88" stroke-width="2.8"/>` +
+          `<path d="M80 28 L112 40 L80 54 Z" fill="#d97a46"/>`, uid);
+      case 'vengeance_dawn':
+        return svgWrap('#272b34', '#12151a',
+          `<circle cx="80" cy="96" r="38" fill="#ebd092" fill-opacity="0.32"/>` +
+          `<circle cx="80" cy="96" r="20" fill="#f2d99d" fill-opacity="0.82"/>` +
+          `<path d="M0 100 Q50 86 100 98 T160 94 L160 140 L0 140 Z" fill="#101318"/>`, uid);
       case 'hamavaran':
       default:
         return svgWrap('#1f2c38', '#0f161d',
